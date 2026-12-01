@@ -28,7 +28,7 @@ final class CoachingController extends AbstractController
         return gmdate('Y-m-d H:i:s');
     }
 
-    private function write(callable $fn, string $back, string $success = 'Modification enregistrée.'): Response
+    private function write(callable $fn, string $back, string $success = 'Modification enregistrée.', string $flashType = 'success'): Response
     {
         $db = $this->store->db();
         // Existing global PostgreSQL advisory lock / SQLite BEGIN IMMEDIATE.
@@ -45,7 +45,7 @@ final class CoachingController extends AbstractController
             $db->executeStatement('ROLLBACK');
             throw $e;
         }
-        $this->addFlash('success', $success);
+        $this->addFlash($flashType, $success);
         return $this->redirect($back);
     }
 
@@ -154,7 +154,7 @@ final class CoachingController extends AbstractController
             $sid = $this->store->insertAndGetId('coach_slots', ['availability_id' => $id, 'coach_id' => $a['coach_id'], 'starts_at' => $start, 'ends_at' => $end, 'capacity' => $capacity, 'title' => $a['title'], 'description' => $a['description'], 'location' => $a['location']]);
             $db->insert('coach_bookings', ['slot_id' => $sid, 'member_id' => $member, 'status' => 'confirmed', 'created_at' => $this->now()]);
             $db->executeStatement('INSERT INTO coach_clients(coach_id,member_id) VALUES(?,?) ON CONFLICT(coach_id,member_id) DO NOTHING', [$a['coach_id'], $member]);
-        }, $this->bookingReturn($r), 'Réservation confirmée.');
+        }, $this->bookingReturn($r).'#calendrier-coaching', 'Ta réservation est confirmée. Retrouve ta séance dans le calendrier.', 'booking-success');
     }
 
     #[Route('/coach/creneau', methods: ['POST'])]
@@ -238,7 +238,7 @@ final class CoachingController extends AbstractController
             if ($db->fetchOne('SELECT 1 FROM coach_slots WHERE coach_id=? AND cancelled_at IS NULL AND starts_at<? AND ends_at>?', [$member, $slot['ends_at'], $slot['starts_at']])) throw new \InvalidArgumentException('Tu as déjà publié un créneau sur cette plage horaire.');
             $db->insert('coach_bookings', ['slot_id' => $id, 'member_id' => $member, 'status' => 'confirmed', 'created_at' => $this->now()]);
             $db->executeStatement('INSERT INTO coach_clients(coach_id,member_id) VALUES(?,?) ON CONFLICT(coach_id,member_id) DO NOTHING', [$slot['coach_id'], $member]);
-        }, $this->bookingReturn($r), 'Réservation confirmée.');
+        }, $this->bookingReturn($r).'#calendrier-coaching', 'Ta réservation est confirmée. Retrouve ta séance dans le calendrier.', 'booking-success');
     }
 
     #[Route('/coaching/annuler/{id}', methods: ['POST'], requirements: ['id' => '\d+'])]

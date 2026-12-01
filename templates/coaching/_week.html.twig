@@ -60,11 +60,11 @@
                         <p>{{ s.coach }}</p>
                         {% if s.my_booking %}
                             <span class="pill confirmed">Ma réservation</span>
-                        {% elseif s.booked >= s.capacity or s.starts_at <= now or s.personal_overlap|default(false) %}
+                        {% elseif s.capacity <= 1 or s.booked >= s.capacity or s.starts_at <= now or s.personal_overlap|default(false) %}
                             <span class="pill cancelled">Indisponible</span>
                         {% else %}
                             <span class="pill confirmed">{{ s.capacity - s.booked }} place(s) disponible(s)</span>
-                            <a class="button small" href="#slot-{{ s.id }}">Réserver</a>
+                            <a class="button small" href="#slot-{{ s.id }}">Rejoindre</a>
                         {% endif %}
                     {% endif %}
                 </article>

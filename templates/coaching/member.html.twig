@@ -25,7 +25,9 @@
             <button>Afficher</button>
         </form>
     </section>
-    {% include 'coaching/_week.html.twig' with {professional:false} %}
+    <div id="calendrier-coaching" data-coaching-calendar>
+        {% include 'coaching/_week.html.twig' with {professional: false} %}
+    </div>
     <section class="panel">
         <h2>Présences des coachs à la salle</h2>
         <div class="coach-client-grid">
@@ -56,7 +58,7 @@
                                     {% endif %}
                                 </select>
                             </label>
-                            <label class="checkbox">
+                            <label class="checkbox coach-checkbox">
                                 <input type="checkbox" name="consent" value="1" required>
                                 J’autorise le suivi de mes séances et performances par ce coach.
                             </label>
@@ -71,36 +73,37 @@
             {% endfor %}
         </div>
     </section>
-    <section class="panel">
-        <h2>Séances existantes à rejoindre</h2>
-        <div class="coach-client-grid">
-            {% for s in slots|filter(s => s.booked < s.capacity and not s.my_booking and not s.personal_overlap and s.starts_at > now) %}
-                <article class="coach-client-card" id="slot-{{ s.id }}">
-                    <strong>{{ s.title }} · {{ s.coach }}</strong>
-                    <p>{{ s.capacity == 1 ? 'Individuel' : 'Collectif' }} · {{ s.capacity - s.booked }} place(s) restante(s) sur {{ s.capacity }}</p>
-                    {% set duration = ((date(s.ends_at ~ ' UTC', 'UTC').timestamp - date(s.starts_at ~ ' UTC', 'UTC').timestamp) / 60)|round(0,'floor') %}
-                    <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
-                    {% if s.location %}
-                        <p>Lieu : {{ s.location }}</p>
-                    {% endif %}
-                    {% if s.description %}
-                        <p>{{ s.description }}</p>
-                    {% endif %}
-                    <p>{{ date(s.starts_at ~ ' UTC', 'UTC')|date('d/m/Y · H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(s.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</p>
-                    <form method="post" action="/coaching/reserver/{{ s.id }}?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
-                        <label class="checkbox">
-                            <input type="checkbox" name="consent" value="1" required>
-                            J’autorise ce coach à consulter mes séances et performances et à me proposer des séances. Je peux retirer cet accès à tout moment.
-                        </label>
-                        <button>Confirmer ma réservation</button>
-                    </form>
-                </article>
-            {% else %}
-                <p>Aucun créneau libre cette semaine.</p>
-            {% endfor %}
-        </div>
-    </section>
+    {% set joinableSlots = slots|filter(s => s.capacity > 1 and s.booked < s.capacity and not s.my_booking and not s.personal_overlap and s.starts_at > now) %}
+    {% if joinableSlots is not empty %}
+        <section class="panel">
+            <h2>Séances collectives à rejoindre</h2>
+            <div class="coach-client-grid">
+                {% for s in joinableSlots %}
+                    <article class="coach-client-card" id="slot-{{ s.id }}">
+                        <strong>{{ s.title }} · {{ s.coach }}</strong>
+                        <p>{{ s.capacity == 1 ? 'Individuel' : 'Collectif' }} · {{ s.capacity - s.booked }} place(s) restante(s) sur {{ s.capacity }}</p>
+                        {% set duration = ((date(s.ends_at ~ ' UTC', 'UTC').timestamp - date(s.starts_at ~ ' UTC', 'UTC').timestamp) / 60)|round(0,'floor') %}
+                        <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
+                        {% if s.location %}
+                            <p>Lieu : {{ s.location }}</p>
+                        {% endif %}
+                        {% if s.description %}
+                            <p>{{ s.description }}</p>
+                        {% endif %}
+                        <p>{{ date(s.starts_at ~ ' UTC', 'UTC')|date('d/m/Y · H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(s.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</p>
+                        <form method="post" action="/coaching/reserver/{{ s.id }}?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                            <label class="checkbox coach-checkbox">
+                                <input type="checkbox" name="consent" value="1" required>
+                                J’autorise ce coach à consulter mes séances et performances et à me proposer des séances. Je peux retirer cet accès à tout moment.
+                            </label>
+                            <button>Rejoindre cette séance</button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
     <section class="panel table-scroll">
         <h2>Mes réservations</h2>
         <table>
@@ -143,7 +146,7 @@
                 <strong>{{ c.name }}</strong>
                 <form method="post" action="/coaching/mesures/{{ c.id }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
-                    <label class="checkbox">
+                    <label class="checkbox coach-checkbox">
                         <input type="checkbox" name="share_body" value="1" {{ c.share_body ? 'checked' : '' }}>
                         J’autorise l’accès à mon suivi corporel (poids, muscles, masse grasse et tour de taille).
                     </label>

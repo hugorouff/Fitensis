@@ -1,5 +1,27 @@
 (() => {
     'use strict';
+    const calendar = document.querySelector('[data-coaching-calendar]');
+    if (calendar) {
+        document.querySelectorAll('.flash.booking-success').forEach(notice => {
+            notice.setAttribute('role', 'status');
+            notice.setAttribute('aria-live', 'polite');
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'coach-notice-close';
+            close.setAttribute('aria-label', 'Fermer la notification');
+            close.textContent = '×';
+            close.addEventListener('click', () => notice.remove());
+            notice.append(close);
+            window.setTimeout(() => notice.remove(), 15000);
+        });
+        if (window.location.hash === '#calendrier-coaching') {
+            const error = document.querySelector('.flash.error');
+            if (error) {
+                error.scrollIntoView({block: 'center'});
+            }
+        }
+    }
+
     const planner = document.querySelector('[data-coach-planner]');
     if (planner) {
         const list = planner.querySelector('[data-coach-exercises]');
