@@ -12,6 +12,8 @@
         <link rel="icon" href="/assets/datensis-light.png" />
         <link rel="stylesheet" href="/assets/app.css?v=session1" />
         <script defer src="/assets/app.js"></script>
+        <link rel="stylesheet" href="/assets/coaching.css?v=1" />
+        <script defer src="/assets/coaching.js?v=1"></script>
         <meta name="theme-color" content="#00778B">
         <link rel="manifest" href="/manifest.json">
         <link rel="apple-touch-icon" href="/assets/fitensis-192.png">
@@ -28,14 +30,11 @@
         </main>
         <footer class="container app-footer">
             <div class="footer-links">
-                <a href="/espace/workouts">Carnet</a><a href="/espace/measurements">
+                <a href="/espace/workouts">Carnet</a><a href="/suivi-corporel">
                     Poids & mensurations
                 </a><a href="/espace/goals">Objectifs</a><a href="/espace/programs">Programmes</a>{% if
                     gym.staff %}
                     <a href="/adherents">Comptes</a><a href="/espace/equipment">Matériel</a>
-                {% endif %}
-                {% if gym.user.role == 'admin' %}
-                    <a href="/espace/memberships">Abonnements</a><a href="/espace/payments">Encaissements</a>
                 {% endif %}
             </div>
             <p>

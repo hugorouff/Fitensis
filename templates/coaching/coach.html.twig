@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block title %}Espace coach · Fitensis{% endblock %}
+{% block body %}
+<div class="page-head"><div><span class="eyebrow">FITENSIS PRO</span><h1>Espace coach<span class="accent">.</span></h1><p>Ton calendrier et tes sportifs accompagnés.</p></div><a class="button" href="#creer-creneau">Publier un créneau</a></div>
+<div class="perf-kpis"><article class="panel"><strong>{{ clients|length }}</strong><span>sportifs suivis</span></article><article class="panel"><strong>{{ upcoming }}</strong><span>réservations à venir</span></article><article class="panel"><strong>{{ slots|length }}</strong><span>créneaux de la semaine</span></article></div>
+<h2>Calendrier des coachings</h2><p class="muted">Heure de Paris. Les créneaux réservés ne peuvent pas être pris par un autre sportif.</p>
+{% include 'coaching/_week.html.twig' with {professional:true} %}
+<section class="panel" id="creer-creneau"><h2>Publier un créneau</h2><form method="post" action="/coach/creneau" class="form-grid"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><label>Début (heure de Paris)<input type="datetime-local" name="start" required></label><label>Fin<input type="datetime-local" name="end" required></label><button>Ajouter le créneau</button></form></section>
+<section class="panel"><h2>Mes sportifs</h2><p>Chaque sportif peut autoriser ou retirer le suivi de ses séances et performances.</p><div class="coach-client-grid">{% for c in clients %}<a class="coach-client-card" href="/coach/client/{{ c.id }}"><strong>{{ c.name }}</strong><span>Gérer ses séances et sa progression →</span></a>{% else %}<p>Aucun sportif n’a encore autorisé le suivi.</p>{% endfor %}</div></section>
+{% endblock %}

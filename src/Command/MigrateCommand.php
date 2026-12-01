@@ -70,6 +70,7 @@ final class MigrateCommand extends Command
                 $io,
             );
             $this->apply($db, 'Version20261126000300', fn () => ExerciseDemonstrations::import($db), $io);
+            $this->apply($db, 'Version20261201000100', fn () => \App\Service\CoachingSchema::install($this->store), $io);
             $file = $input->getOption('source');
             if ($file !== null) {
                 $this->apply($db, self::IMPORT, fn () => $this->import($db, $file), $io);

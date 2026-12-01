@@ -33,21 +33,4 @@
             </label><button>Enregistrer</button>
         </form>
     </section>
-    <section class="panel">
-        <h2>Mes abonnements</h2>
-        {% for m in memberships %}
-            <p>
-                <strong>{{ m.plan }}</strong> · {{ m.starts_on|date('d/m/Y') }} → {{
-                    m.ends_on|date('d/m/Y')
-                }} · {{ (m.price_cents / 100)|number_format(2, ',', ' ') }} € · {{ m.ends_on
-                    < ('now'|date('Y-m-d'))
-                    ? 'Expiré'
-                    : m.status }}
-            </p>
-        {% else %}
-            <p class="muted">
-                Aucun abonnement renseigné.
-            </p>
-        {% endfor %}
-    </section>
 {% endblock %}

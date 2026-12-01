@@ -3,7 +3,7 @@
 {% block body %}
     <section class="auth-card" aria-labelledby="auth-title">
         <h1 id="auth-title">Connexion</h1>
-        <p>Retrouve tes séances et suis ta progression.</p>
+        <p>Sportif ou coach : connecte-toi pour retrouver ton espace personnel.</p>
 
         {% for message in app.flashes('signed_out') %}
             <p class="auth-notice" role="status">{{ message }}</p>

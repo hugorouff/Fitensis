@@ -1,0 +1,33 @@
+<div class="calendar-toolbar coach-week-toolbar">
+    <a class="button secondary" href="?date={{ prev|date('Y-m-d') }}{{ filter is defined and filter ? '&coach=' ~ filter : '' }}">← Précédente</a>
+    <strong>Semaine du {{ start|date('d/m/Y') }}</strong>
+    <a href="{{ professional|default(false) ? '/coach' : '/coaching' }}">Aujourd’hui</a>
+    <a class="button secondary" href="?date={{ next|date('Y-m-d') }}{{ filter is defined and filter ? '&coach=' ~ filter : '' }}">Suivante →</a>
+</div>
+<div class="week-grid coach-week-grid">
+    {% for day in days %}
+        <section class="day {{ day|date('Y-m-d') == 'now'|date('Y-m-d','Europe/Paris') ? 'today' : '' }}">
+            <h3>{{ ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][loop.index0] }} <strong>{{ day|date('d/m') }}</strong></h3>
+            {% set daySlots = slots|filter(s => date(s.starts_at,'UTC')|date('Y-m-d','Europe/Paris') == day|date('Y-m-d')) %}
+            {% for s in daySlots %}
+                <article class="coach-slot {{ (professional|default(false) ? s.booking_id : s.busy) ? 'coach-slot-busy' : '' }}">
+                    <strong>{{ date(s.starts_at,'UTC')|date('H:i','Europe/Paris') }} – {{ date(s.ends_at,'UTC')|date('H:i','Europe/Paris') }}</strong>
+                    {% if professional|default(false) %}
+                        {% if s.booking_id %}<span class="pill confirmed">Réservé</span><p>{{ s.member ?? 'Sportif' }}</p>
+                        {% elseif s.starts_at > now %}<span class="pill">Disponible</span>{% else %}<span class="pill cancelled">Passé</span>{% endif %}
+                        {% if s.starts_at > now %}
+                            <form method="post" action="{{ s.booking_id ? '/coaching/annuler/' ~ s.booking_id ~ '?mode=coach' : '/coach/creneau/' ~ s.id ~ '/supprimer' }}" data-confirm="Confirmer cette action ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="small secondary">{{ s.booking_id ? 'Annuler' : 'Retirer' }}</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <p>{{ s.coach }}</p>
+                        {% if s.my_booking %}<span class="pill confirmed">Ma réservation</span>
+                        {% elseif s.busy or s.starts_at <= now %}<span class="pill cancelled">Indisponible</span>
+                        {% else %}<span class="pill confirmed">Disponible</span><a class="button small" href="#slot-{{ s.id }}">Réserver</a>{% endif %}
+                    {% endif %}
+                </article>
+            {% else %}<p class="muted">Aucun créneau</p>{% endfor %}
+        </section>
+    {% endfor %}
+</div>

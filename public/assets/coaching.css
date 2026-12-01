@@ -1,0 +1,19 @@
+/* Coach workspace, compatible with the existing Fitensis palette. */
+.coach-week-grid .day { min-width: 0; }
+.coach-slot { display: grid; gap: .4rem; border: 1px solid #d5e7e4; border-radius: 12px; padding: .65rem; margin: .55rem 0; background: #eaf5f0; color: #123d40; overflow-wrap: anywhere; }
+.coach-slot-busy { background: #f1f3f5; border-color: #e0e4e6; }
+.coach-slot p { margin: 0; }
+.coach-slot form, .coach-slot .button { margin: 0; }
+.coach-slot button { width: 100%; }
+.coach-client-grid,.coach-chart-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px; }
+.coach-client-card { display:grid;gap:.65rem;align-content:start;padding:1rem;border:1px solid #d7e5e3;border-radius:12px;overflow-wrap:anywhere; }
+.coach-client-card p { margin:0; }
+.coach-client-card form { display:grid;gap:.7rem; }
+.coach-consent { display:grid;gap:.6rem;padding:1rem 0;border-top:1px solid #d7e5e3; }
+.coach-consent form { display:flex;flex-wrap:wrap;gap:12px;align-items:center; }
+.coach-exercise-row { display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(65px,1fr)) auto;gap:.6rem;align-items:end;padding:.8rem 0;border-bottom:1px solid #d7e5e3; }
+.coach-exercise-row input { min-width:0;width:100%; }
+.coach-chart-value { display:block;font-size:2rem;color:#00778B; }
+@media (max-width: 1050px) { .week-grid.coach-week-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width: 700px) { .week-grid.coach-week-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .coach-week-toolbar { flex-wrap:wrap; } .coach-exercise-row { grid-template-columns:repeat(2,minmax(0,1fr)); } .coach-exercise-row label:first-child { grid-column:1/-1; } }
+@media (max-width: 420px) { .week-grid.coach-week-grid { grid-template-columns:1fr; } }

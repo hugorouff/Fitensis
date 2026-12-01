@@ -1,0 +1,242 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Service\{CoachCalendar, GymStore, Nutrition, PerformanceStats};
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\{Request, Response};
+use Symfony\Component\Routing\Attribute\Route;
+
+final class CoachingController extends AbstractController
+{
+    public function __construct(private GymStore $store) {}
+
+    private function role(string $role): int
+    {
+        $u = $this->store->user();
+        if (!$u || !in_array($u['role'], $role === 'member' ? ['member','coach'] : [$role], true)) throw $this->createAccessDeniedException();
+        return (int)$u['id'];
+    }
+
+    private function now(): string { return gmdate('Y-m-d H:i:s'); }
+
+    private function write(callable $fn, string $back, string $success = 'Modification enregistrée.'): Response
+    {
+        $db = $this->store->db();
+        // Existing global PostgreSQL advisory lock / SQLite BEGIN IMMEDIATE.
+        // Check and write are serialized across all coach booking operations.
+        $this->store->beginWrite();
+        try {
+            $fn($db);
+            $db->executeStatement('COMMIT');
+        } catch (\InvalidArgumentException $e) {
+            $db->executeStatement('ROLLBACK');
+            $this->addFlash('error', $e->getMessage());
+            return $this->redirect($back);
+        } catch (\Throwable $e) {
+            $db->executeStatement('ROLLBACK');
+            throw $e;
+        }
+        $this->addFlash('success', $success);
+        return $this->redirect($back);
+    }
+
+    #[Route('/coach', name: 'coach_dashboard', methods: ['GET'])]
+    public function dashboard(Request $r): Response
+    {
+        $id = $this->role('coach'); $db = $this->store->db();
+        $week = CoachCalendar::week($r->query->getString('date'));
+        $slots = $db->fetchAllAssociative("SELECT s.*,b.id booking_id,u.name member FROM coach_slots s LEFT JOIN coach_bookings b ON b.slot_id=s.id AND b.status='confirmed' LEFT JOIN users u ON u.id=b.member_id WHERE s.coach_id=? AND s.cancelled_at IS NULL AND s.starts_at>=? AND s.starts_at<? ORDER BY s.starts_at", [$id,$week['from'],$week['until']]);
+        $clients = $db->fetchAllAssociative("SELECT u.id,u.name FROM coach_clients c JOIN users u ON u.id=c.member_id WHERE c.coach_id=? AND u.active=1 AND u.role IN ('member','coach') ORDER BY u.name", [$id]);
+        return $this->render('coaching/coach.html.twig', $week + ['slots'=>$slots,'clients'=>$clients,'now'=>$this->now(),
+            'upcoming'=>(int)$db->fetchOne("SELECT COUNT(*) FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE s.coach_id=? AND s.starts_at>? AND s.cancelled_at IS NULL AND b.status='confirmed'",[$id,$this->now()])]);
+    }
+
+    #[Route('/coach/creneau', methods: ['POST'])]
+    public function slot(Request $r): Response
+    {
+        $id = $this->role('coach');
+        return $this->write(function (Connection $db) use ($r,$id) {
+            $this->role('coach');
+            $start = CoachCalendar::utc($r->request->getString('start'));
+            $end = CoachCalendar::utc($r->request->getString('end'));
+            $duration = strtotime($end.' UTC')-strtotime($start.' UTC');
+            if ($start <= $this->now() || $duration < 900 || $duration > 28800) throw new \InvalidArgumentException('Choisis un créneau futur de 15 minutes à 8 heures.');
+            if (substr($r->request->getString('start'),0,10) !== substr($r->request->getString('end'),0,10)) throw new \InvalidArgumentException('Le début et la fin doivent être le même jour.');
+            if ($db->fetchOne('SELECT 1 FROM coach_slots WHERE coach_id=? AND cancelled_at IS NULL AND starts_at<? AND ends_at>?', [$id,$end,$start])) throw new \InvalidArgumentException('Ce créneau chevauche une disponibilité existante.');
+            if ($db->fetchOne("SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.member_id=? AND b.status='confirmed' AND s.starts_at<? AND s.ends_at>?",[$id,$end,$start])) throw new \InvalidArgumentException('Tu as déjà réservé un coaching sur cette plage horaire.');
+            $db->insert('coach_slots',['coach_id'=>$id,'starts_at'=>$start,'ends_at'=>$end]);
+        }, '/coach?date='.rawurlencode(substr($r->request->getString('start'),0,10)), 'Créneau publié.');
+    }
+
+    #[Route('/coach/creneau/{id}/supprimer', methods: ['POST'], requirements: ['id'=>'\d+'])]
+    public function removeSlot(int $id): Response
+    {
+        $coach = $this->role('coach');
+        return $this->write(function (Connection $db) use ($id,$coach) {
+            if (!$db->fetchOne('SELECT 1 FROM coach_slots WHERE id=? AND coach_id=? AND cancelled_at IS NULL AND starts_at>?',[$id,$coach,$this->now()])) throw new \InvalidArgumentException('Créneau indisponible.');
+            if ($db->fetchOne("SELECT 1 FROM coach_bookings WHERE slot_id=? AND status='confirmed'",[$id])) throw new \InvalidArgumentException('Annule d’abord la réservation.');
+            $db->update('coach_slots',['cancelled_at'=>$this->now()],['id'=>$id,'coach_id'=>$coach]);
+        }, '/coach', 'Créneau retiré.');
+    }
+
+    #[Route('/coaching', methods: ['GET'])]
+    public function browse(Request $r): Response
+    {
+        $id = $this->role('member'); $db = $this->store->db();
+        $week = CoachCalendar::week($r->query->getString('date'));
+        $filter = max(0,$r->query->getInt('coach'));
+        $sql = "SELECT s.id,s.starts_at,s.ends_at,u.id coach_id,u.name coach,CASE WHEN b.id IS NULL THEN 0 ELSE 1 END busy,CASE WHEN b.member_id=? THEN b.id ELSE NULL END my_booking FROM coach_slots s JOIN users u ON u.id=s.coach_id AND u.active=1 AND u.role='coach' LEFT JOIN coach_bookings b ON b.slot_id=s.id AND b.status='confirmed' WHERE s.cancelled_at IS NULL AND s.starts_at>=? AND s.starts_at<? AND s.coach_id<>?";
+        $params = [$id,$week['from'],$week['until'],$id];
+        if ($filter) {$sql .= ' AND s.coach_id=?'; $params[]=$filter;}
+        return $this->render('coaching/member.html.twig', $week + [
+            'slots'=>$db->fetchAllAssociative($sql.' ORDER BY s.starts_at',$params), 'now'=>$this->now(), 'filter'=>$filter,
+            'coaches'=>$db->fetchAllAssociative("SELECT id,name FROM users WHERE active=1 AND role='coach' AND id<>? ORDER BY name",[$id]),
+            'clients'=>$db->fetchAllAssociative('SELECT u.id,u.name,c.share_body FROM coach_clients c JOIN users u ON u.id=c.coach_id WHERE c.member_id=? ORDER BY u.name',[$id]),
+            'reservations'=>$db->fetchAllAssociative("SELECT b.id,s.starts_at,s.ends_at,u.name coach,b.status FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id JOIN users u ON u.id=s.coach_id WHERE b.member_id=? ORDER BY s.starts_at DESC LIMIT 100",[$id])]);
+    }
+
+    #[Route('/coaching/reserver/{id}', methods: ['POST'], requirements: ['id'=>'\d+'])]
+    public function book(int $id, Request $r): Response
+    {
+        $member = $this->role('member');
+        return $this->write(function (Connection $db) use ($id,$member,$r) {
+            $this->role('member');
+            if (!$r->request->getBoolean('consent')) throw new \InvalidArgumentException('Ton accord au suivi est nécessaire.');
+            $slot=$db->fetchAssociative("SELECT s.* FROM coach_slots s JOIN users u ON u.id=s.coach_id AND u.active=1 AND u.role='coach' WHERE s.id=? AND s.cancelled_at IS NULL AND s.starts_at>?",[$id,$this->now()]);
+            if (!$slot || (int)$slot['coach_id'] === $member || $db->fetchOne("SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE s.coach_id=? AND b.status='confirmed' AND s.starts_at<? AND s.ends_at>?",[$slot['coach_id']??0,$slot['ends_at']??'',$slot['starts_at']??''])) throw new \InvalidArgumentException('Ce créneau n’est plus disponible.');
+            if ($db->fetchOne("SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.member_id=? AND b.status='confirmed' AND s.starts_at<? AND s.ends_at>?",[$member,$slot['ends_at'],$slot['starts_at']])) throw new \InvalidArgumentException('Tu as déjà un coaching sur cette plage horaire.');
+            if ($db->fetchOne('SELECT 1 FROM coach_slots WHERE coach_id=? AND cancelled_at IS NULL AND starts_at<? AND ends_at>?', [$member,$slot['ends_at'],$slot['starts_at']])) throw new \InvalidArgumentException('Tu as déjà publié un créneau sur cette plage horaire.');
+            $db->insert('coach_bookings',['slot_id'=>$id,'member_id'=>$member,'status'=>'confirmed','created_at'=>$this->now()]);
+            $db->executeStatement('INSERT INTO coach_clients(coach_id,member_id) VALUES(?,?) ON CONFLICT(coach_id,member_id) DO NOTHING',[$slot['coach_id'],$member]);
+        }, '/coaching', 'Réservation confirmée.');
+    }
+
+    #[Route('/coaching/annuler/{id}', methods: ['POST'], requirements: ['id'=>'\d+'])]
+    public function cancel(int $id, Request $r): Response
+    {
+        $u = $this->store->user(); $coach = $r->query->getString('mode') === 'coach';
+        $this->role($coach ? 'coach' : 'member');
+        return $this->write(function (Connection $db) use ($id,$u,$coach) {
+            $where = $coach ? 's.coach_id' : 'b.member_id';
+            $row = $db->fetchAssociative("SELECT b.id FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.id=? AND $where=? AND s.starts_at>? AND b.status='confirmed'",[$id,$u['id'],$this->now()]);
+            if (!$row) throw new \InvalidArgumentException('Réservation indisponible.');
+            $db->update('coach_bookings',['status'=>'cancelled'],['id'=>$id]);
+        }, $coach?'/coach':'/coaching', 'Réservation annulée. Le créneau est de nouveau disponible.');
+    }
+
+    #[Route('/coaching/retirer/{id}', methods: ['POST'], requirements: ['id'=>'\d+'])]
+    public function revoke(int $id): Response
+    {
+        $member=$this->role('member');
+        return $this->write(function (Connection $db) use ($id,$member) {
+            $db->delete('coach_clients',['coach_id'=>$id,'member_id'=>$member]);
+        }, '/coaching', 'Autorisation retirée. Tes réservations ne sont pas annulées.');
+    }
+
+    #[Route('/coaching/mesures/{id}', methods: ['POST'], requirements: ['id'=>'\d+'])]
+    public function shareBody(int $id, Request $r): Response
+    {
+        $member=$this->role('member');
+        return $this->write(function (Connection $db) use ($id,$member,$r) {
+            $db->update('coach_clients',['share_body'=>$r->request->getBoolean('share_body')?1:0],['coach_id'=>$id,'member_id'=>$member]);
+        }, '/coaching', 'Préférence de confidentialité enregistrée.');
+    }
+
+    private function client(int $id): array
+    {
+        $coach=$this->role('coach');
+        $u=$this->store->db()->fetchAssociative("SELECT u.id,u.name,c.share_body FROM coach_clients c JOIN users u ON u.id=c.member_id AND u.active=1 AND u.role IN ('member','coach') WHERE c.coach_id=? AND c.member_id=?",[$coach,$id]);
+        if (!$u) throw $this->createNotFoundException();
+        return $u;
+    }
+
+    private function editable(int $id, int $sid): array
+    {
+        $row=$this->store->db()->fetchAssociative("SELECT s.* FROM training_sessions s JOIN coach_training_assignments a ON a.session_id=s.id WHERE s.id=? AND s.user_id=? AND a.coach_id=? AND s.status='planned' AND NOT EXISTS (SELECT 1 FROM workouts w WHERE w.session_id=s.id)",[$sid,$id,$this->role('coach')]);
+        if (!$row) throw new \InvalidArgumentException('Cette séance ne peut plus être modifiée par le coach.');
+        return $row;
+    }
+
+    #[Route('/coach/client/{id}', methods: ['GET'], requirements: ['id'=>'\d+'])]
+    public function progress(int $id, Request $r, PerformanceStats $stats, Nutrition $nutrition): Response
+    {
+        $client=$this->client($id); $db=$this->store->db();
+        $period=$r->query->getString('period','all');
+        if (!in_array($period,['30','90','365','all'],true)) $period='all';
+        $where='user_id=?'; $params=[$id];
+        if ($period!=='all') {$where.=' AND date>=?'; $params[]=(new \DateTimeImmutable('today'))->modify('-'.((int)$period-1).' days')->format('Y-m-d');}
+        $metrics=$stats->build($db->iterateAssociative('SELECT date,exercise,sets,reps,weight FROM workouts WHERE '.$where.' ORDER BY date,id',$params),[],$r->query->getString('exercise'));
+        $metric=$r->query->getString('metric','weight');
+        if (!isset(PerformanceStats::METRICS[$metric])) $metric='weight';
+        $body=[];
+        if ((int)$client['share_body']===1) {
+            $measurements=$db->fetchAllAssociative('SELECT date,weight,muscle_mass,body_fat,waist FROM measurements WHERE '.$where.' ORDER BY date,id',$params);
+            $body=BodyCompositionController::charts($measurements);
+        }
+        $edit=null; $items=[];
+        if ($sid=$r->query->getInt('edit')) {
+            try {$edit=$this->editable($id,$sid);}
+            catch (\InvalidArgumentException) {throw $this->createNotFoundException();}
+            $items=$db->fetchAllAssociative('SELECT * FROM training_items WHERE session_id=? ORDER BY id',[$sid]);
+            $edit['muscle_ids']=json_decode($edit['muscles'],true)?:[];
+        }
+        return $this->render('coaching/client.html.twig', $metrics + ['client'=>$client,'period'=>$period,'metric'=>$metric,'metrics'=>PerformanceStats::METRICS,'line'=>$stats->line($metrics['history'],$metric,PerformanceStats::METRICS[$metric][1]),'body'=>$body,'edit'=>$edit,'items'=>$items,'muscles'=>$nutrition->catalog('MUSCLE_LABELS'),
+            'sessions'=>$db->fetchAllAssociative("SELECT s.*,CASE WHEN a.coach_id=? AND s.status='planned' AND NOT EXISTS (SELECT 1 FROM workouts w WHERE w.session_id=s.id) THEN 1 ELSE 0 END editable, (SELECT COUNT(*) FROM training_items t WHERE t.session_id=s.id) exercise_count FROM training_sessions s LEFT JOIN coach_training_assignments a ON a.session_id=s.id WHERE s.user_id=? ORDER BY s.starts_at DESC LIMIT 200",[$this->role('coach'),$id])]);
+    }
+
+    private function number(mixed $value, float $min, float $max, bool $integer=false): float|int
+    {
+        if (!is_numeric($value) || !is_finite((float)$value) || (float)$value<$min || (float)$value>$max || ($integer && floor((float)$value)!=(float)$value)) throw new \InvalidArgumentException('Valeur d’exercice invalide.');
+        return $integer?(int)$value:(float)$value;
+    }
+
+    #[Route('/coach/client/{id}/seance', methods: ['POST'], requirements: ['id'=>'\d+'])]
+    public function assign(int $id, Request $r, Nutrition $nutrition): Response
+    {
+        $this->client($id);
+        return $this->write(function (Connection $db) use ($id,$r,$nutrition) {
+            $this->client($id); $coach=$this->role('coach');
+            $title=trim($r->request->getString('title')); $date=$r->request->getString('start');
+            CoachCalendar::utc($date);
+            if ($title==='' || mb_strlen($title)>150) throw new \InvalidArgumentException('Renseigne le titre de la séance.');
+            $duration=$this->number($r->request->get('duration'),10,300,true);
+            $groups=$r->request->all('muscles'); $catalog=$nutrition->catalog('MUSCLE_LABELS');
+            if (!$groups || array_filter($groups,fn($g)=>!is_string($g)||!isset($catalog[$g]))) throw new \InvalidArgumentException('Choisis les muscles travaillés.');
+            $items=$r->request->all('items');
+            if (!$items || count($items)>20) throw new \InvalidArgumentException('Ajoute entre 1 et 20 exercices.');
+            $exercises=[];
+            foreach ($items as $item) {
+                if (!is_array($item) || !is_string($item['name']??null)) throw new \InvalidArgumentException('Exercice invalide.');
+                $name=trim($item['name']); if ($name==='') continue;
+                if (mb_strlen($name)>250) throw new \InvalidArgumentException('Nom d’exercice trop long.');
+                $exercises[]=['exercise'=>$name,'sets'=>$this->number($item['sets']??null,1,50,true),'reps'=>$this->number($item['reps']??null,1,200,true),'weight'=>$this->number($item['weight']??null,0,1000)];
+            }
+            if (!$exercises) throw new \InvalidArgumentException('Ajoute au moins un exercice.');
+            $data=['user_id'=>$id,'title'=>$title,'starts_at'=>str_replace('T',' ',$date),'duration_minutes'=>$duration,'preset'=>'custom','muscles'=>json_encode(array_values(array_unique($groups))),'notes'=>mb_substr($r->request->getString('notes'),0,5000)];
+            $sid=$r->request->getInt('session_id');
+            if ($sid) {
+                $this->editable($id,$sid);
+                $db->update('training_sessions',$data,['id'=>$sid,'user_id'=>$id]);
+                $db->delete('training_items',['session_id'=>$sid]);
+            } else {
+                $sid=$this->store->insertAndGetId('training_sessions',$data);
+                $db->insert('coach_training_assignments',['session_id'=>$sid,'coach_id'=>$coach]);
+            }
+            foreach ($exercises as $exercise) $db->insert('training_items',['session_id'=>$sid]+$exercise);
+        }, '/coach/client/'.$id, 'Séance ajoutée ou actualisée dans le planning du sportif.');
+    }
+
+    #[Route('/coach/client/{id}/seance/{sid}/supprimer', methods: ['POST'], requirements: ['id'=>'\d+','sid'=>'\d+'])]
+    public function deleteSession(int $id, int $sid): Response
+    {
+        $this->client($id);
+        return $this->write(function (Connection $db) use ($id,$sid) {
+            $this->client($id); $this->editable($id,$sid);
+            $db->delete('training_sessions',['id'=>$sid,'user_id'=>$id]);
+        }, '/coach/client/'.$id, 'Séance retirée du planning.');
+    }
+}

@@ -13,7 +13,7 @@ class AuthController extends AbstractController
     public function login(Request $r, GymStore $store): Response
     {
         if ($r->isMethod('GET') && $store->user()) {
-            return $this->redirectToRoute('home');
+            return $this->redirectToRoute($store->user()['role'] === 'coach' ? 'coach_dashboard' : 'home');
         }
         $error = null;
         $email = '';
@@ -39,7 +39,7 @@ class AuthController extends AbstractController
                     $db->delete('login_attempts', ['key' => $key]);
                     $r->getSession()->migrate(true);
                     $r->getSession()->set('user_id', $u['id']);
-                    return $this->redirect('/');
+                    return $this->redirectToRoute($u['role'] === 'coach' ? 'coach_dashboard' : 'home');
                 }
                 $n =
                     $attempt && $attempt['blocked_until'] > time()

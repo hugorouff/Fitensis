@@ -92,7 +92,7 @@ class GymStore
 
     public function staff(): bool
     {
-        return in_array($this->user()['role'] ?? '', ['admin', 'coach']);
+        return ($this->user()['role'] ?? '') === 'admin';
     }
 
     public function init(): void
@@ -134,6 +134,7 @@ class GymStore
                 $this->db()->executeStatement($s);
             }
         }
+        CoachingSchema::install($this);
         if ($this->isPostgreSql()) {
             $this->db()->executeStatement(
                 'ALTER TABLE workouts ADD COLUMN IF NOT EXISTS session_id INTEGER REFERENCES training_sessions(id) ON DELETE SET NULL',

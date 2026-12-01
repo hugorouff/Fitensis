@@ -26,6 +26,10 @@ class AccessSubscriber implements EventSubscriberInterface
         }
         $r = $e->getRequest();
         $path = $r->getPathInfo();
+        if (preg_match('~^/espace/(memberships|payments)(?:/|$)~', $path)) {
+            $e->setResponse(new \Symfony\Component\HttpFoundation\Response('Page indisponible.', 404));
+            return;
+        }
         if ($path === '/health') {
             return;
         }
