@@ -1,6 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}Espace coach · Fitensis{% if legacyBookings %}<section class="panel"><h2>Anciennes réservations personnelles</h2>{% for b in legacyBookings %}<p>{{ b.coach }} · {{ date(b.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }}</p><form method="post" action="/coaching/annuler/{{ b.id }}"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="secondary">Annuler</button></form>{% endfor %}</section>{% endif %}
-{% endblock %}
+{% block title %}Espace coach · Fitensis{% endblock %}
 {% block body %}
 <div class="page-head"><div><span class="eyebrow">FITENSIS PRO</span><h1>Espace coach<span class="accent">.</span></h1><p>Ton calendrier et tes sportifs accompagnés.</p></div><a class="button" href="#creer-creneau">Publier un créneau</a></div>
 <div class="perf-kpis"><article class="panel"><strong>{{ clients|length }}</strong><span>sportifs suivis</span></article><article class="panel"><strong>{{ upcoming }}</strong><span>réservations à venir</span></article><article class="panel"><strong>{{ slots|length }}</strong><span>créneaux de la semaine</span></article></div>
