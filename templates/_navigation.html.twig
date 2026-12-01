@@ -42,7 +42,7 @@
     }
 ] %}
 {% set links = links|merge([{url:'/suivi-corporel',label:'Suivi corporel',active:path == '/suivi-corporel'}]) %}
-{% if gym.user.role in ['member','coach'] %}{% set links = links|merge([{url:'/coaching',label:'Coaching',active:path == '/coaching'}]) %}{% endif %}
+{% if gym.user.role == 'member' %}{% set links = links|merge([{url:'/coaching',label:'Coaching',active:path == '/coaching'}]) %}{% endif %}
 {% if gym.user.role == 'coach' %}
     {% set links = links|merge([{url:'/coach',label:'Espace coach',active:path starts with '/coach/' or path == '/coach'}]) %}
 {% endif %}

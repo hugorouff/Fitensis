@@ -17,7 +17,7 @@ final class CoachingController extends AbstractController
     private function role(string $role): int
     {
         $u = $this->store->user();
-        if (!$u || !in_array($u['role'], $role === 'member' ? ['member','coach'] : [$role], true)) throw $this->createAccessDeniedException();
+        if (!$u || !in_array($u['role'], [$role], true)) throw $this->createAccessDeniedException();
         return (int)$u['id'];
     }
 
@@ -49,9 +49,14 @@ final class CoachingController extends AbstractController
     {
         $id = $this->role('coach'); $db = $this->store->db();
         $week = CoachCalendar::week($r->query->getString('date'));
-        $slots = $db->fetchAllAssociative("SELECT s.*,b.id booking_id,u.name member FROM coach_slots s LEFT JOIN coach_bookings b ON b.slot_id=s.id AND b.status='confirmed' LEFT JOIN users u ON u.id=b.member_id WHERE s.coach_id=? AND s.cancelled_at IS NULL AND s.starts_at>=? AND s.starts_at<? ORDER BY s.starts_at", [$id,$week['from'],$week['until']]);
+        $slots = $db->fetchAllAssociative("SELECT s.* FROM coach_slots s WHERE s.coach_id=? AND s.cancelled_at IS NULL AND s.starts_at>=? AND s.starts_at<? ORDER BY s.starts_at", [$id,$week['from'],$week['until']]);
+        $participants = $db->fetchAllAssociative("SELECT b.slot_id,b.id booking_id,u.name member FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id JOIN users u ON u.id=b.member_id WHERE s.coach_id=? AND s.cancelled_at IS NULL AND s.starts_at>=? AND s.starts_at<? AND b.status='confirmed' ORDER BY u.name", [$id,$week['from'],$week['until']]);
+        $bySlot=[]; foreach ($participants as $person) $bySlot[$person['slot_id']][]=$person;
+        foreach ($slots as &$slot) {$slot['participants']=$bySlot[$slot['id']]??[]; $slot['booked']=count($slot['participants']);} unset($slot);
         $clients = $db->fetchAllAssociative("SELECT u.id,u.name FROM coach_clients c JOIN users u ON u.id=c.member_id WHERE c.coach_id=? AND u.active=1 AND u.role IN ('member','coach') ORDER BY u.name", [$id]);
         return $this->render('coaching/coach.html.twig', $week + ['slots'=>$slots,'clients'=>$clients,'now'=>$this->now(),
+            'legacyPermissions'=>$db->fetchAllAssociative('SELECT u.id,u.name,c.share_body FROM coach_clients c JOIN users u ON u.id=c.coach_id WHERE c.member_id=? ORDER BY u.name',[$id]),
+            'legacyBookings'=>$db->fetchAllAssociative("SELECT b.id,s.starts_at,s.ends_at,u.name coach FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id JOIN users u ON u.id=s.coach_id WHERE b.member_id=? AND b.status='confirmed' AND s.starts_at>?",[$id,$this->now()]),
             'upcoming'=>(int)$db->fetchOne("SELECT COUNT(*) FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE s.coach_id=? AND s.starts_at>? AND s.cancelled_at IS NULL AND b.status='confirmed'",[$id,$this->now()])]);
     }
 
@@ -63,12 +68,18 @@ final class CoachingController extends AbstractController
             $this->role('coach');
             $start = CoachCalendar::utc($r->request->getString('start'));
             $end = CoachCalendar::utc($r->request->getString('end'));
-            $duration = strtotime($end.' UTC')-strtotime($start.' UTC');
-            if ($start <= $this->now() || $duration < 900 || $duration > 28800) throw new \InvalidArgumentException('Choisis un créneau futur de 15 minutes à 8 heures.');
-            if (substr($r->request->getString('start'),0,10) !== substr($r->request->getString('end'),0,10)) throw new \InvalidArgumentException('Le début et la fin doivent être le même jour.');
-            if ($db->fetchOne('SELECT 1 FROM coach_slots WHERE coach_id=? AND cancelled_at IS NULL AND starts_at<? AND ends_at>?', [$id,$end,$start])) throw new \InvalidArgumentException('Ce créneau chevauche une disponibilité existante.');
-            if ($db->fetchOne("SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.member_id=? AND b.status='confirmed' AND s.starts_at<? AND s.ends_at>?",[$id,$end,$start])) throw new \InvalidArgumentException('Tu as déjà réservé un coaching sur cette plage horaire.');
-            $db->insert('coach_slots',['coach_id'=>$id,'starts_at'=>$start,'ends_at'=>$end]);
+            $duration = $r->request->getInt('duration');
+            if ($r->request->getString('mode') === 'single') $duration=(int)((strtotime($end.' UTC')-strtotime($start.' UTC'))/60);
+            $pause = $r->request->getString('mode') === 'single' ? 0 : $r->request->getInt('pause');
+            $capacity = $r->request->getInt('capacity',1);
+            $title=trim($r->request->getString('title','Coaching'));
+            if ($start <= $this->now() || $capacity<1 || $capacity>100 || $title==='' || mb_strlen($title)>150) throw new \InvalidArgumentException('Vérifie la date, le titre et le nombre de participants (1 à 100).');
+            $slots=CoachCalendar::split($r->request->getString('start'),$r->request->getString('end'),$duration,$pause);
+            foreach ($slots as [$a,$b]) {
+                if ($db->fetchOne('SELECT 1 FROM coach_slots WHERE coach_id=? AND cancelled_at IS NULL AND starts_at<? AND ends_at>?', [$id,$b,$a])) throw new \InvalidArgumentException('Un créneau chevauche une disponibilité existante.');
+                if ($db->fetchOne("SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.member_id=? AND b.status='confirmed' AND s.starts_at<? AND s.ends_at>?",[$id,$b,$a])) throw new \InvalidArgumentException('Tu as déjà réservé un coaching sur cette plage horaire.');
+                $db->insert('coach_slots',['coach_id'=>$id,'starts_at'=>$a,'ends_at'=>$b,'capacity'=>$capacity,'title'=>$title,'description'=>mb_substr($r->request->getString('description'),0,2000),'location'=>mb_substr($r->request->getString('location'),0,250)]);
+            }
         }, '/coach?date='.rawurlencode(substr($r->request->getString('start'),0,10)), 'Créneau publié.');
     }
 
@@ -89,7 +100,7 @@ final class CoachingController extends AbstractController
         $id = $this->role('member'); $db = $this->store->db();
         $week = CoachCalendar::week($r->query->getString('date'));
         $filter = max(0,$r->query->getInt('coach'));
-        $sql = "SELECT s.id,s.starts_at,s.ends_at,u.id coach_id,u.name coach,CASE WHEN b.id IS NULL THEN 0 ELSE 1 END busy,CASE WHEN b.member_id=? THEN b.id ELSE NULL END my_booking FROM coach_slots s JOIN users u ON u.id=s.coach_id AND u.active=1 AND u.role='coach' LEFT JOIN coach_bookings b ON b.slot_id=s.id AND b.status='confirmed' WHERE s.cancelled_at IS NULL AND s.starts_at>=? AND s.starts_at<? AND s.coach_id<>?";
+        $sql = "SELECT s.*,u.id coach_id,u.name coach,(SELECT COUNT(*) FROM coach_bookings b WHERE b.slot_id=s.id AND b.status='confirmed') booked,(SELECT b.id FROM coach_bookings b WHERE b.slot_id=s.id AND b.member_id=? AND b.status='confirmed') my_booking FROM coach_slots s JOIN users u ON u.id=s.coach_id AND u.active=1 AND u.role='coach' WHERE s.cancelled_at IS NULL AND s.starts_at>=? AND s.starts_at<? AND s.coach_id<>?";
         $params = [$id,$week['from'],$week['until'],$id];
         if ($filter) {$sql .= ' AND s.coach_id=?'; $params[]=$filter;}
         return $this->render('coaching/member.html.twig', $week + [
@@ -107,7 +118,7 @@ final class CoachingController extends AbstractController
             $this->role('member');
             if (!$r->request->getBoolean('consent')) throw new \InvalidArgumentException('Ton accord au suivi est nécessaire.');
             $slot=$db->fetchAssociative("SELECT s.* FROM coach_slots s JOIN users u ON u.id=s.coach_id AND u.active=1 AND u.role='coach' WHERE s.id=? AND s.cancelled_at IS NULL AND s.starts_at>?",[$id,$this->now()]);
-            if (!$slot || (int)$slot['coach_id'] === $member || $db->fetchOne("SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE s.coach_id=? AND b.status='confirmed' AND s.starts_at<? AND s.ends_at>?",[$slot['coach_id']??0,$slot['ends_at']??'',$slot['starts_at']??''])) throw new \InvalidArgumentException('Ce créneau n’est plus disponible.');
+            if (!$slot || (int)$slot['coach_id'] === $member || (int)$db->fetchOne("SELECT COUNT(*) FROM coach_bookings WHERE slot_id=? AND status='confirmed'",[$id]) >= (int)$slot['capacity']) throw new \InvalidArgumentException('Ce créneau est complet ou indisponible.');
             if ($db->fetchOne("SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.member_id=? AND b.status='confirmed' AND s.starts_at<? AND s.ends_at>?",[$member,$slot['ends_at'],$slot['starts_at']])) throw new \InvalidArgumentException('Tu as déjà un coaching sur cette plage horaire.');
             if ($db->fetchOne('SELECT 1 FROM coach_slots WHERE coach_id=? AND cancelled_at IS NULL AND starts_at<? AND ends_at>?', [$member,$slot['ends_at'],$slot['starts_at']])) throw new \InvalidArgumentException('Tu as déjà publié un créneau sur cette plage horaire.');
             $db->insert('coach_bookings',['slot_id'=>$id,'member_id'=>$member,'status'=>'confirmed','created_at'=>$this->now()]);
@@ -119,31 +130,35 @@ final class CoachingController extends AbstractController
     public function cancel(int $id, Request $r): Response
     {
         $u = $this->store->user(); $coach = $r->query->getString('mode') === 'coach';
-        $this->role($coach ? 'coach' : 'member');
+        if ($coach) $this->role('coach'); elseif (!$u || !in_array($u['role'],['member','coach'],true)) throw $this->createAccessDeniedException();
         return $this->write(function (Connection $db) use ($id,$u,$coach) {
             $where = $coach ? 's.coach_id' : 'b.member_id';
             $row = $db->fetchAssociative("SELECT b.id FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.id=? AND $where=? AND s.starts_at>? AND b.status='confirmed'",[$id,$u['id'],$this->now()]);
             if (!$row) throw new \InvalidArgumentException('Réservation indisponible.');
             $db->update('coach_bookings',['status'=>'cancelled'],['id'=>$id]);
-        }, $coach?'/coach':'/coaching', 'Réservation annulée. Le créneau est de nouveau disponible.');
+        }, $coach || $u['role']==='coach'?'/coach':'/coaching', 'Réservation annulée. Une place a été libérée.');
     }
 
     #[Route('/coaching/retirer/{id}', methods: ['POST'], requirements: ['id'=>'\d+'])]
     public function revoke(int $id): Response
     {
-        $member=$this->role('member');
+        $u=$this->store->user();
+        if (!$u || !in_array($u['role'],['member','coach'],true)) throw $this->createAccessDeniedException();
+        $member=(int)$u['id'];
         return $this->write(function (Connection $db) use ($id,$member) {
             $db->delete('coach_clients',['coach_id'=>$id,'member_id'=>$member]);
-        }, '/coaching', 'Autorisation retirée. Tes réservations ne sont pas annulées.');
+        }, $u['role']==='coach'?'/coach':'/coaching', 'Autorisation retirée. Tes réservations ne sont pas annulées.');
     }
 
     #[Route('/coaching/mesures/{id}', methods: ['POST'], requirements: ['id'=>'\d+'])]
     public function shareBody(int $id, Request $r): Response
     {
-        $member=$this->role('member');
+        $u=$this->store->user();
+        if (!$u || !in_array($u['role'],['member','coach'],true)) throw $this->createAccessDeniedException();
+        $member=(int)$u['id'];
         return $this->write(function (Connection $db) use ($id,$member,$r) {
             $db->update('coach_clients',['share_body'=>$r->request->getBoolean('share_body')?1:0],['coach_id'=>$id,'member_id'=>$member]);
-        }, '/coaching', 'Préférence de confidentialité enregistrée.');
+        }, $u['role']==='coach'?'/coach':'/coaching', 'Préférence de confidentialité enregistrée.');
     }
 
     private function client(int $id): array

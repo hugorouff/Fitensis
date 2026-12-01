@@ -13,6 +13,8 @@ check(CoachCalendar::utc('2026-12-02T08:00')==='2026-12-02 07:00:00','Paris 08:0
 check(CoachCalendar::utc('2026-12-02T10:00')==='2026-12-02 09:00:00','Paris 10:00 -> UTC 09:00');
 check(CoachCalendar::overlaps('07:00','09:00','08:00','10:00'),'chevauchement refuse');
 check(!CoachCalendar::overlaps('07:00','09:00','09:00','10:00'),'creneaux consecutifs autorises');
+check(count(CoachCalendar::split('2026-12-02T08:00','2026-12-02T18:00',120,0))===5,'cinq seances successives de deux heures');
+check(count(CoachCalendar::split('2026-12-02T08:00','2026-12-02T18:00',120,15))===4,'pause entre seances');
 check(CoachCalendar::week('2026-12-02')['start']->format('Y-m-d')==='2026-11-30','semaine du 2 decembre');
 foreach (['2026-02-30T09:00','2026-03-29T02:30','2026-10-25T02:30'] as $bad) {
     try {CoachCalendar::utc($bad);throw new RuntimeException('Invalid date accepted');} catch (InvalidArgumentException) {echo 'OK: date invalide / changement horaire refuse'.PHP_EOL;}
@@ -42,9 +44,12 @@ try {
     $sid=$store->insertAndGetId('coach_slots',['coach_id'=>1,'starts_at'=>'2026-12-02 07:00:00','ends_at'=>'2026-12-02 09:00:00']);
     $row=['slot_id'=>$sid,'member_id'=>2,'status'=>'confirmed','created_at'=>'2026-12-01 09:00:00'];
     $db->insert('coach_bookings',$row);
-    try {$db->insert('coach_bookings',array_replace($row,['member_id'=>3]));throw new RuntimeException('Double booking accepted');} catch(Doctrine\DBAL\Exception\UniqueConstraintViolationException){}
-    check((int)$db->fetchOne('SELECT COUNT(*) FROM coach_bookings')===1,'index unique reservation active');
+    try {$db->insert('coach_bookings',$row);throw new RuntimeException('Double booking accepted');} catch(Doctrine\DBAL\Exception\UniqueConstraintViolationException){}
+    check((int)$db->fetchOne('SELECT COUNT(*) FROM coach_bookings')===1,'index unique par participant');
     $db->update('coach_bookings',['status'=>'cancelled'],['slot_id'=>$sid]);$db->insert('coach_bookings',array_replace($row,['member_id'=>3]));
     check((int)$db->fetchOne("SELECT COUNT(*) FROM coach_bookings WHERE status='confirmed'")===1,'annulation libere le creneau');
+    $db->update('coach_slots',['capacity'=>2],['id'=>$sid]);
+    $db->insert('coach_bookings',$row);
+    check((int)$db->fetchOne("SELECT COUNT(*) FROM coach_bookings WHERE status='confirmed'")===2,'deux participants distincts dans une seance collective');
     $db->close();
 } finally {foreach(glob($dir.'/*')?:[] as $file)unlink($file);rmdir($dir);}
