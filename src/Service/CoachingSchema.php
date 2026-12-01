@@ -21,6 +21,7 @@ final class CoachingSchema
         }
         self::capacity($store);
         self::availability($store);
+        self::preferences($store);
         // Dormant billing records: no checkout, no collection, no access restriction.
         $db->executeStatement('CREATE TABLE IF NOT EXISTS fitensis_billing_settings (id INTEGER PRIMARY KEY CHECK(id=1), monthly_price_cents INTEGER CHECK(monthly_price_cents>=0), commission_basis_points INTEGER CHECK(commission_basis_points BETWEEN 0 AND 10000))');
         $db->executeStatement('INSERT INTO fitensis_billing_settings(id) VALUES(1) ON CONFLICT(id) DO NOTHING');
@@ -37,6 +38,30 @@ final class CoachingSchema
         if ($store->isPostgreSql()) $db->executeStatement('ALTER TABLE coach_slots ADD COLUMN IF NOT EXISTS availability_id INTEGER REFERENCES coach_availabilities(id)');
         elseif (!in_array('availability_id', array_column($db->fetchAllAssociative('PRAGMA table_info(coach_slots)'), 'name'), true)) $db->executeStatement('ALTER TABLE coach_slots ADD COLUMN availability_id INTEGER REFERENCES coach_availabilities(id)');
     }
+    public static function preferences(GymStore $store): void
+    {
+        $db = $store->db();
+        $tables = [
+            'coach_bookings' => [
+                'requested_muscles' => "TEXT NOT NULL DEFAULT '[]'",
+                'goal' => "TEXT NOT NULL DEFAULT ''",
+                'sport_level' => "TEXT NOT NULL DEFAULT ''",
+                'member_notes' => "TEXT NOT NULL DEFAULT ''",
+            ],
+            'coach_availabilities' => ['group_muscles' => "TEXT NOT NULL DEFAULT '[]'"],
+            'coach_slots' => ['group_muscles' => "TEXT NOT NULL DEFAULT '[]'"],
+        ];
+        foreach ($tables as $table => $columns) {
+            foreach ($columns as $name => $definition) {
+                if ($store->isPostgreSql()) {
+                    $db->executeStatement("ALTER TABLE $table ADD COLUMN IF NOT EXISTS $name $definition");
+                } elseif (!in_array($name, array_column($db->fetchAllAssociative("PRAGMA table_info($table)"), 'name'), true)) {
+                    $db->executeStatement("ALTER TABLE $table ADD COLUMN $name $definition");
+                }
+            }
+        }
+    }
+
     public static function capacity(GymStore $store): void
     {
         $db = $store->db();

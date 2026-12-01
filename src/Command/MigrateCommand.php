@@ -73,6 +73,7 @@ final class MigrateCommand extends Command
             $this->apply($db, 'Version20261201000100', fn () => \App\Service\CoachingSchema::install($this->store), $io);
             $this->apply($db, 'Version20261201000200', fn () => \App\Service\CoachingSchema::capacity($this->store), $io);
             $this->apply($db, 'Version20261201000300', fn () => \App\Service\CoachingSchema::availability($this->store), $io);
+            $this->apply($db, 'Version20261201000400', fn () => \App\Service\CoachingSchema::preferences($this->store), $io);
             $file = $input->getOption('source');
             if ($file !== null) {
                 $this->apply($db, self::IMPORT, fn () => $this->import($db, $file), $io);
