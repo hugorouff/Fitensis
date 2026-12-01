@@ -1,0 +1,35 @@
+<fieldset class="coach-preferences" data-booking-preferences>
+    <legend>Quels muscles souhaites-tu travailler ?</legend>
+    <div class="coach-muscles">
+        {% for key, label in bookingMuscles %}
+            <label class="checkbox coach-checkbox">
+                <input type="checkbox" name="requested_muscles[]" value="{{ key }}" {{ key in booking.requested_ids|default([]) ? 'checked' : '' }}>
+                {{ label }}
+            </label>
+        {% endfor %}
+    </div>
+    <button type="button" class="secondary small" data-select-muscles>Tout sélectionner / désélectionner</button>
+    <label>
+        Objectif de la séance
+        <select name="goal" required>
+            <option value="">Choisir un objectif</option>
+            {% for key, label in bookingGoals %}
+                <option value="{{ key }}" {{ booking.goal|default('') == key ? 'selected' : '' }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Niveau sportif
+        <select name="sport_level" required>
+            <option value="">Choisir un niveau</option>
+            {% for key, label in bookingLevels %}
+                <option value="{{ key }}" {{ booking.sport_level|default('') == key ? 'selected' : '' }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Informations complémentaires pour le coach (facultatif)
+        <textarea name="member_notes" maxlength="2000" rows="3" placeholder="Exercices souhaités, préférences, difficultés...">{{ booking.member_notes|default('') }}</textarea>
+    </label>
+    <small>Ces informations seront communiquées au coach, pas aux autres participants.</small>
+</fieldset>

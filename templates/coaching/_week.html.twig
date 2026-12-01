@@ -20,8 +20,6 @@
                                 <button class="small secondary">Retirer la présence</button>
                             </form>
                         {% endif %}
-                    {% elseif a.options %}
-                        <a class="button small" href="#availability-{{ a.id }}">Choisir une séance</a>
                     {% endif %}
                 </article>
             {% endfor %}
@@ -30,6 +28,9 @@
                 <article class="coach-slot {{ (s.booked >= s.capacity) ? 'coach-slot-busy' : '' }}">
                     <strong>{{ date(s.starts_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(s.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</strong>
                     <p>{{ s.title }} · {{ s.capacity == 1 ? 'Individuel' : 'Collectif' }}</p>
+                    {% if s.group_labels %}
+                        <p>{{ s.group_labels|join(', ') }}</p>
+                    {% endif %}
                     {% set duration = ((date(s.ends_at ~ ' UTC', 'UTC').timestamp - date(s.starts_at ~ ' UTC', 'UTC').timestamp) / 60)|round(0,'floor') %}
                     <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
                     <p>{{ s.booked }}/{{ s.capacity }} places réservées</p>
@@ -42,7 +43,22 @@
                             <span class="pill confirmed">{{ s.capacity - s.booked }} place(s) libre(s)</span>
                         {% endif %}
                         {% for person in s.participants %}
-                            <p>{{ person.member }}</p>
+                            <div class="coach-participant">
+                                <strong>{{ person.member }}</strong>
+                                {% if person.requested_labels %}
+                                    <p>Muscles : {{ person.requested_labels|join(', ') }}</p>
+                                {% endif %}
+                                {% if person.goal_label %}
+                                    <p>Objectif : {{ person.goal_label }}</p>
+                                    <p>Niveau : {{ person.level_label }}</p>
+                                {% endif %}
+                                {% if person.member_notes %}
+                                    <p class="coach-member-notes">{{ person.member_notes }}</p>
+                                {% endif %}
+                                {% if person.can_plan %}
+                                    <a class="button small secondary" href="/coach/client/{{ person.member_id }}?booking={{ person.booking_id }}#coach-planifier">Préparer le programme</a>
+                                {% endif %}
+                            </div>
                             {% if s.starts_at > now %}
                                 <form method="post" action="/coaching/annuler/{{ person.booking_id }}?mode=coach" data-confirm="Annuler cette réservation ?">
                                     <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
@@ -59,7 +75,7 @@
                     {% else %}
                         <p>{{ s.coach }}</p>
                         {% if s.my_booking %}
-                            <span class="pill confirmed">Ma réservation</span>
+                            <a class="pill confirmed" href="#reservation-{{ s.my_booking }}">Ma réservation</a>
                         {% elseif s.capacity <= 1 or s.booked >= s.capacity or s.starts_at <= now or s.personal_overlap|default(false) %}
                             <span class="pill cancelled">Indisponible</span>
                         {% else %}

@@ -36,6 +36,9 @@
                     <strong>{{ a.coach }} · {{ a.location }}</strong>
                     <p>{{ date(a.starts_at ~ ' UTC', 'UTC')|date('d/m/Y H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(a.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</p>
                     <p>{{ a.description }}</p>
+                    {% if a.group_labels %}
+                        <p>Programme collectif proposé : {{ a.group_labels|join(', ') }}</p>
+                    {% endif %}
                     {% if a.options %}
                         <form method="post" action="/coaching/disponibilite/{{ a.id }}/reserver?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
@@ -58,6 +61,7 @@
                                     {% endif %}
                                 </select>
                             </label>
+
                             <label class="checkbox coach-checkbox">
                                 <input type="checkbox" name="consent" value="1" required>
                                 J’autorise le suivi de mes séances et performances par ce coach.
@@ -84,6 +88,9 @@
                         <p>{{ s.capacity == 1 ? 'Individuel' : 'Collectif' }} · {{ s.capacity - s.booked }} place(s) restante(s) sur {{ s.capacity }}</p>
                         {% set duration = ((date(s.ends_at ~ ' UTC', 'UTC').timestamp - date(s.starts_at ~ ' UTC', 'UTC').timestamp) / 60)|round(0,'floor') %}
                         <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
+                        {% if s.group_labels %}
+                            <p>Muscles travaillés : {{ s.group_labels|join(', ') }}</p>
+                        {% endif %}
                         {% if s.location %}
                             <p>Lieu : {{ s.location }}</p>
                         {% endif %}
@@ -93,6 +100,7 @@
                         <p>{{ date(s.starts_at ~ ' UTC', 'UTC')|date('d/m/Y · H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(s.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</p>
                         <form method="post" action="/coaching/reserver/{{ s.id }}?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+
                             <label class="checkbox coach-checkbox">
                                 <input type="checkbox" name="consent" value="1" required>
                                 J’autorise ce coach à consulter mes séances et performances et à me proposer des séances. Je peux retirer cet accès à tout moment.
@@ -104,8 +112,9 @@
             </div>
         </section>
     {% endif %}
-    <section class="panel table-scroll">
+    <section class="panel table-scroll" id="mes-reservations">
         <h2>Mes réservations</h2>
+        <p>Après avoir réservé un horaire, choisis les muscles et les objectifs de ta séance ici.</p>
         <table>
             <thead>
                 <tr>
@@ -117,12 +126,28 @@
             </thead>
             <tbody>
                 {% for b in reservations %}
-                    <tr>
-                        <td>{{ b.coach }}</td>
+                    <tr id="reservation-{{ b.id }}">
+                        <td>
+                            {{ b.coach }}
+                            {% if b.requested_labels %}
+                                <p>{{ b.requested_labels|join(', ') }}</p>
+                            {% endif %}
+                            {% if b.goal_label %}
+                                <small>{{ b.goal_label }} · {{ b.level_label }}</small>
+                            {% endif %}
+                        </td>
                         <td>{{ date(b.starts_at ~ ' UTC', 'UTC')|date('d/m/Y H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(b.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</td>
                         <td>{{ b.status == 'cancelled' ? 'Annulée' : (b.starts_at > now ? 'Confirmée' : 'Passée') }}</td>
                         <td>
                             {% if b.status == 'confirmed' and b.starts_at > now %}
+                                <details class="coach-session-choice">
+                                    <summary class="button small">{{ b.requested_ids ? 'Modifier ma séance' : 'Choisir une séance' }}</summary>
+                                    <form method="post" action="/coaching/reservation/{{ b.id }}/preferences?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                                        {% include 'coaching/_preferences.html.twig' with {booking: b} %}
+                                        <button>Enregistrer ma séance</button>
+                                    </form>
+                                </details>
                                 <form method="post" action="/coaching/annuler/{{ b.id }}?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}" data-confirm="Annuler cette réservation ?">
                                     <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
                                     <button class="secondary">Annuler</button>

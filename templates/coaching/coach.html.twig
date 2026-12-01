@@ -76,6 +76,18 @@
                     <input type="number" name="capacity" min="2" max="100" value="4">
                 </label>
             </fieldset>
+            <fieldset>
+                <legend>Muscles prévus pour le coaching collectif (facultatif)</legend>
+                <div class="coach-muscles">
+                    {% for key, label in bookingMuscles %}
+                        <label class="checkbox coach-checkbox">
+                            <input type="checkbox" name="group_muscles[]" value="{{ key }}">
+                            {{ label }}
+                        </label>
+                    {% endfor %}
+                </div>
+                <small>Le programme collectif sera visible avant la réservation.</small>
+            </fieldset>
             <button>Publier ma disponibilité</button>
         </form>
     </section>

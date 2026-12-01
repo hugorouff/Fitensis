@@ -80,31 +80,32 @@
             <div class="form-grid">
                 <label>
                     Titre
-                    <input name="title" maxlength="150" required value="{{ edit.title ?? '' }}">
+                    <input name="title" maxlength="150" required value="{{ edit.title ?? prefill.title ?? '' }}">
                 </label>
                 <label>
                     Date et heure (Paris)
-                    <input type="datetime-local" name="start" value="{{ edit ? edit.starts_at|replace({' ':'T'}) : '' }}" required>
+                    <input type="datetime-local" name="start" value="{{ edit ? edit.starts_at|replace({' ':'T'}) : (prefill.start ?? '') }}" required>
                 </label>
                 <label>
                     Durée (min)
-                    <input type="number" name="duration" min="10" max="300" value="{{ edit.duration_minutes ?? 60 }}" required>
+                    <input type="number" name="duration" min="10" max="300" value="{{ edit.duration_minutes ?? prefill.duration ?? 60 }}" required>
                 </label>
                 <label>
                     Consignes
-                    <textarea name="notes" maxlength="5000">{{ edit.notes ?? '' }}</textarea>
+                    <textarea name="notes" maxlength="5000">{{ edit.notes ?? prefill.notes ?? '' }}</textarea>
                 </label>
             </div>
             <h3>Muscles travaillés</h3>
             <div class="muscle-selector">
                 {% for key,label in muscles %}
                     <label class="checkbox">
-                        <input type="checkbox" name="muscles[]" value="{{ key }}" {{ key in (edit.muscle_ids ?? []) ? 'checked' : '' }}>
+                        <input type="checkbox" name="muscles[]" value="{{ key }}" {{ key in (edit.muscle_ids ?? prefill.muscles ?? []) ? 'checked' : '' }}>
                         {{ label }}
                     </label>
                 {% endfor %}
             </div>
             <h3>Exercices</h3>
+            <p class="muted">Les suggestions du catalogue suivent les muscles cochés.</p>
             <div data-coach-exercises>
                 {% for item in items %}
                     {% include 'coaching/_exercise.html.twig' with {index:loop.index0,item:item} %}
