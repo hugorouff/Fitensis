@@ -32,14 +32,21 @@
                 </div>
             {% endif %}
             <form method="post" action="/inscription">
-                <input type="hidden" name="_token" value="{{ csrf_token('gym') }}" /><label>
+                <input type="hidden" name="_token" value="{{ csrf_token('gym') }}" />
+                {% if invite %}
+                    <input type="hidden" name="role" value="member">
+                    <p class="muted">Inscription Sportif pour rejoindre ton coach.</p>
+                {% else %}
+                <label>
                     Type de compte
                     <select name="role" required>
                         <option value="member"{% if role == 'member' %} selected{% endif %}>Sportif</option>
                         <option value="coach"{% if role == 'coach' %} selected{% endif %}>Coach</option>
                     </select>
                     <small>Sportif : entraînements et suivi personnel. Coach : toutes ces fonctionnalités, avec un espace professionnel supplémentaire.</small>
-                </label><label>
+                </label>
+                {% endif %}
+                <label>
                     Nom complet<input
                         name="name"
                         value="{{ name }}"
@@ -53,6 +60,7 @@
                         type="email"
                         name="email"
                         value="{{ email }}"
+                        {% if invite %}readonly{% endif %}
                         autocomplete="email"
                         maxlength="254"
                         required

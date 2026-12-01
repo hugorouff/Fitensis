@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+    <body style="margin:0;background:#f0f5f4;color:#173c42;font-family:Arial,sans-serif">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="20">
+            <tr>
+                <td align="center">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden">
+                        <tr>
+                            <td style="background:#00778B;color:#fff;padding:26px;font-size:26px;font-weight:bold">Fitensis <span style="color:#bce8d4">· Coaching</span></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:28px">
+                                <p style="color:#00778B;font-size:12px;font-weight:bold">TON ACCOMPAGNEMENT SPORTIF</p>
+                                <h1 style="font-size:25px">Prêt à progresser ensemble ?</h1>
+                                <p><strong>{{ coach }}</strong> t’invite à rejoindre son espace de coaching Fitensis.</p>
+                                <p style="padding:16px;background:#e8f4ef;border-radius:8px;overflow-wrap:anywhere">{{ message|nl2br }}</p>
+                                <h2 style="font-size:18px">Comment rejoindre ton coach ?</h2>
+                                <ol style="padding-left:22px;line-height:1.6">
+                                    <li>Ouvre ton invitation.</li>
+                                    <li>Connecte-toi ou crée un compte Sportif avec l’adresse mail invitée.</li>
+                                    <li>Accepte l’accompagnement pour activer ton espace Coaching.</li>
+                                </ol>
+                                <p>Tu pourras réserver tes séances, préciser tes objectifs et retrouver les programmes préparés par ton coach. Le partage de tes mesures corporelles reste facultatif.</p>
+                                <p style="text-align:center;margin:28px 0"><a href="{{ url }}" style="display:inline-block;background:#00778B;color:#fff;padding:15px 24px;border-radius:8px;text-decoration:none;font-weight:bold">Rejoindre mon coach</a></p>
+                                <p style="font-size:13px;color:#52686c">Invitation valable jusqu’au {{ date(expiry ~ ' UTC', 'UTC')|date('d/m/Y à H\\hi', 'Europe/Paris') }} (heure de Paris).</p>
+                                <p style="font-size:12px;word-break:break-all;color:#52686c">Si le bouton ne fonctionne pas, copie ce lien : <a href="{{ url }}">{{ url }}</a>.</p>
+                                <p style="font-size:13px;color:#52686c">Si tu n’attendais pas cette invitation, ignore ce mail. Ne communique jamais ton mot de passe.</p>
+                            </td>
+                        </tr>
+                        <tr><td style="padding:20px;border-top:1px solid #dce8e5;font-size:12px;color:#52686c">Fitensis · Entraînement, nutrition &amp; progression</td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>

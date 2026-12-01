@@ -33,7 +33,7 @@ class AccessSubscriber implements EventSubscriberInterface
         if ($path === '/health') {
             return;
         }
-        if (!in_array($path, ['/connexion', '/inscription', '/aide'], true) && !$this->store->user()) {
+        if (!in_array($path, ['/connexion', '/inscription', '/aide'], true) && !preg_match('~^/invitation-coaching(?:/[a-f0-9]{64})?$~D', $path) && !$this->store->user()) {
             $e->setResponse(
                 str_starts_with($path, '/api/')
                     ? new JsonResponse(['detail' => 'Connexion requise.'], 401)
@@ -61,7 +61,7 @@ class AccessSubscriber implements EventSubscriberInterface
         $h = $e->getResponse()->headers;
         $h->set('X-Content-Type-Options', 'nosniff');
         $h->set('X-Frame-Options', 'SAMEORIGIN');
-        $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $h->set('Referrer-Policy', str_starts_with($e->getRequest()->getPathInfo(), '/invitation-coaching') ? 'no-referrer' : 'strict-origin-when-cross-origin');
         $h->set('Cache-Control', 'no-store, private');
     }
 }

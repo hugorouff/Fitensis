@@ -90,6 +90,19 @@ class GymStore
         return $u ?: null;
     }
 
+    public function hasCoaching(): bool
+    {
+        $user = $this->user();
+        if (!$user || $user['role'] !== 'member') {
+            return false;
+        }
+        return (bool) $this->db()->fetchOne(
+            "SELECT 1 FROM coach_clients c JOIN users u ON u.id=c.coach_id AND u.active=1 AND u.role='coach' WHERE c.member_id=?
+             UNION ALL SELECT 1 FROM coach_bookings b JOIN coach_slots s ON s.id=b.slot_id WHERE b.member_id=? AND b.status='confirmed' AND s.cancelled_at IS NULL AND s.starts_at>? LIMIT 1",
+            [$user['id'], $user['id'], gmdate('Y-m-d H:i:s')],
+        );
+    }
+
     public function staff(): bool
     {
         return ($this->user()['role'] ?? '') === 'admin';

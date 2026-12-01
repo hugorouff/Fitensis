@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+{% block title %}Invitations · Fitensis{% endblock %}
+{% block body %}
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">FITENSIS PRO</span>
+            <h1>Inviter un sportif<span class="accent">.</span></h1>
+            <p>Le sportif doit accepter ton invitation pour accéder à ton coaching.</p>
+        </div>
+        <a class="button secondary" href="/coach#sportifs">Mes sportifs</a>
+    </div>
+    <section class="panel">
+        <form method="post" action="{{ path('coach_invite_send') }}" class="form-grid">
+            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+            <label>Adresse mail du sportif
+                <input type="email" name="email" maxlength="254" required>
+            </label>
+            <label>Message personnalisable
+                <textarea name="message" maxlength="1500" rows="4">Je t’invite à rejoindre mon accompagnement sportif sur Fitensis afin de préparer tes séances et suivre ta progression.</textarea>
+            </label>
+            <button type="submit">Envoyer l’invitation</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Invitations envoyées</h2>
+        {% for i in invitations %}
+            <article class="coach-client-card">
+                <strong>{{ i.email }}</strong>
+                {% if i.accepted_at %}
+                    <span class="pill confirmed">Acceptée</span>
+                {% elseif i.revoked_at %}
+                    <span class="pill cancelled">Révoquée</span>
+                {% elseif i.expires_at <= now %}
+                    <span class="pill cancelled">Expirée</span>
+                {% else %}
+                    <span class="pill">{{ i.sent_at ? 'En attente' : 'Envoi non confirmé' }}</span>
+                    <form method="post" action="{{ path('coach_invite_revoke', {id: i.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                        <button class="secondary">Révoquer</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>Aucune invitation pour le moment.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

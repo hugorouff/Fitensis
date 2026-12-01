@@ -45,14 +45,14 @@
                         {% for person in s.participants %}
                             <div class="coach-participant">
                                 <strong>{{ person.member }}</strong>
-                                {% if person.requested_labels %}
+                                {% if person.can_plan and person.requested_labels %}
                                     <p>Muscles : {{ person.requested_labels|join(', ') }}</p>
                                 {% endif %}
-                                {% if person.goal_label %}
+                                {% if person.can_plan and person.goal_label %}
                                     <p>Objectif : {{ person.goal_label }}</p>
                                     <p>Niveau : {{ person.level_label }}</p>
                                 {% endif %}
-                                {% if person.member_notes %}
+                                {% if person.can_plan and person.member_notes %}
                                     <p class="coach-member-notes">{{ person.member_notes }}</p>
                                 {% endif %}
                                 {% if person.can_plan %}

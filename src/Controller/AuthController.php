@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Service\GymStore;
+use App\Service\CoachInvitation;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\Routing\Attribute\Route;
@@ -13,7 +14,7 @@ class AuthController extends AbstractController
     public function login(Request $r, GymStore $store): Response
     {
         if ($r->isMethod('GET') && $store->user()) {
-            return $this->redirectToRoute($store->user()['role'] === 'coach' ? 'coach_dashboard' : 'home');
+            return $this->redirectToRoute($r->getSession()->has('coach_invitation') ? 'coach_invite_landing' : ($store->user()['role'] === 'coach' ? 'coach_dashboard' : 'home'));
         }
         $error = null;
         $email = '';
@@ -39,7 +40,7 @@ class AuthController extends AbstractController
                     $db->delete('login_attempts', ['key' => $key]);
                     $r->getSession()->migrate(true);
                     $r->getSession()->set('user_id', $u['id']);
-                    return $this->redirectToRoute($u['role'] === 'coach' ? 'coach_dashboard' : 'home');
+                    return $this->redirectToRoute($r->getSession()->has('coach_invitation') ? 'coach_invite_landing' : ($u['role'] === 'coach' ? 'coach_dashboard' : 'home'));
                 }
                 $n =
                     $attempt && $attempt['blocked_until'] > time()
@@ -56,22 +57,32 @@ class AuthController extends AbstractController
     }
 
     #[Route('/inscription', name: 'register', methods: ['GET', 'POST'])]
-    public function register(Request $r, GymStore $store): Response
+    public function register(Request $r, GymStore $store, CoachInvitation $invitations): Response
     {
         if ($store->user()) {
-            return $this->redirectToRoute($store->user()['role'] === 'coach' ? 'coach_dashboard' : 'home');
+            return $this->redirectToRoute($r->getSession()->has('coach_invitation') ? 'coach_invite_landing' : ($store->user()['role'] === 'coach' ? 'coach_dashboard' : 'home'));
         }
         $error = null;
         $name = '';
         $email = '';
         $role = 'member';
+        $invite = $invitations->current((string) $r->getSession()->get('coach_invitation', ''));
+        if (!$invite) {
+            $r->getSession()->remove('coach_invitation');
+        } else {
+            $email = $invite['email'];
+        }
         if ($r->isMethod('POST')) {
             $name = trim($r->request->getString('name'));
             $email = mb_strtolower(trim($r->request->getString('email')));
             $role = $r->request->getString('role', 'member');
             $password = $r->request->getString('password');
             $confirmation = $r->request->getString('confirmation');
-            if (!in_array($role, ['member', 'coach'], true)) {
+            if ($invite && ($role !== 'member' || strcasecmp($email, $invite['email']) !== 0)) {
+                $error = 'Crée un compte Sportif avec l’adresse invitée.';
+                $role = 'member';
+                $email = $invite['email'];
+            } elseif (!in_array($role, ['member', 'coach'], true)) {
                 $error = 'Choisis un profil Sportif ou Coach.';
                 $role = 'member';
             } elseif (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
@@ -95,19 +106,23 @@ class AuthController extends AbstractController
                     $r->getSession()->migrate(true);
                     $r->getSession()->set('user_id', $id);
                     $this->addFlash('success', 'Ton compte est créé. Bienvenue au club !');
-                    return $this->redirectToRoute($role === 'coach' ? 'coach_dashboard' : 'home');
+                    return $this->redirectToRoute($r->getSession()->has('coach_invitation') ? 'coach_invite_landing' : ($role === 'coach' ? 'coach_dashboard' : 'home'));
                 } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
                     $error = 'Cette adresse mail est déjà utilisée. Connecte-toi avec ton compte.';
                 }
             }
         }
-        return $this->render('register.html.twig', compact('error', 'name', 'email', 'role'));
+        return $this->render('register.html.twig', compact('error', 'name', 'email', 'role', 'invite'));
     }
 
     #[Route('/deconnexion', name: 'logout', methods: ['POST'])]
     public function logout(Request $r): Response
     {
+        $pending = $r->getSession()->get('coach_invitation');
         $r->getSession()->invalidate();
+        if (is_string($pending)) {
+            $r->getSession()->set('coach_invitation', $pending);
+        }
         $this->addFlash('signed_out', 'Tu es déconnecté de Fitensis.');
         return $this->redirectToRoute('login');
     }

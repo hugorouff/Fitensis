@@ -163,3 +163,56 @@ label.coach-checkbox input[type="checkbox"] {
     padding: 0;
     margin: .15rem 0 0;
 }
+
+.coach-preferences {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 12px 0;
+    padding: 14px;
+    border: 1px solid #82c4a8;
+    border-radius: 10px;
+}
+
+.coach-muscles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+}
+
+.coach-muscles .coach-checkbox {
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.coach-participant {
+    margin: 8px 0;
+    padding: 8px 0;
+    border-top: 1px solid #82c4a8;
+    overflow-wrap: anywhere;
+}
+
+.coach-member-notes {
+    white-space: pre-wrap;
+}
+
+.coach-workspaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid #82c4a8;
+    border-radius: 12px;
+}
+
+.coach-workspaces a {
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.coach-workspaces a.is-current {
+    background: #00778b;
+    color: #fff;
+}

@@ -7,7 +7,7 @@
         <div>
             <span class="eyebrow">ACCOMPAGNEMENT</span>
             <h1>Réserver un coach<span class="accent">.</span></h1>
-            <p>Réserve plusieurs séances dans la même journée, sans chevauchement de tes horaires.</p>
+            <p>Retrouve uniquement les coachs dont tu as accepté l’invitation. Réserve tes séances sans chevauchement.</p>
         </div>
     </div>
     <section class="panel">
@@ -16,7 +16,7 @@
             <label>
                 Coach
                 <select name="coach">
-                    <option value="0">Tous les coachs</option>
+                    <option value="0">Mes coachs</option>
                     {% for c in coaches %}
                         <option value="{{ c.id }}" {{ filter == c.id ? 'selected' : '' }}>{{ c.name }}</option>
                     {% endfor %}

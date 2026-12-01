@@ -25,7 +25,7 @@
             <span>créneaux de la semaine</span>
         </article>
     </div>
-    <h2>Calendrier des coachings</h2>
+    <h2 id="calendrier">Calendrier des coachings</h2>
     <p class="muted">Heure de Paris. Les présences à la salle sont distinctes des séances réservées.</p>
     {% include 'coaching/_week.html.twig' with {professional:true} %}
     <section class="panel" id="creer-creneau">
@@ -91,12 +91,21 @@
             <button>Publier ma disponibilité</button>
         </form>
     </section>
-    <section class="panel">
+    <section class="panel" id="sportifs">
         <h2>Mes sportifs</h2>
-        <p>Chaque sportif peut autoriser ou retirer le suivi de ses séances et performances.</p>
+        <a class="button" href="{{ path('coach_invitations') }}">Inviter un sportif par mail</a>
+        <p>Invite tes sportifs, prépare leurs séances et consulte leur évolution depuis leur fiche.</p>
         <div class="coach-client-grid">
             {% for c in clients %}
-                <a class="coach-client-card" href="/coach/client/{{ c.id }}"><strong>{{ c.name }}</strong><span>Gérer ses séances et sa progression →</span></a>
+                <article class="coach-client-card">
+                    <strong>{{ c.name }}</strong>
+                    <a href="/coach/client/{{ c.id }}#coach-planifier">Préparer ses séances</a>
+                    <a href="/coach/client/{{ c.id }}">Consulter son évolution</a>
+                    <form method="post" action="{{ path('coach_remove_member', {id: c.id}) }}" data-confirm="Mettre fin à cet accompagnement ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                        <button class="small secondary">Terminer l’accompagnement</button>
+                    </form>
+                </article>
             {% else %}
                 <p>Aucun sportif n’a encore autorisé le suivi.</p>
             {% endfor %}

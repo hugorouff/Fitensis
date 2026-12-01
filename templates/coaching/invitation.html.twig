@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="referrer" content="no-referrer">
+        <title>Invitation coaching · Fitensis</title>
+        <link rel="stylesheet" href="/assets/app.css">
+        <link rel="stylesheet" href="/assets/workspace.css">
+    </head>
+    <body class="login">
+        <div class="login-visual">
+            <span class="auth-brand">Fitensis · Coaching</span>
+            <h1>Progresse avec ton coach.</h1>
+        </div>
+        <section class="login-form">
+            {% include '_flashes.html.twig' %}
+            {% if invite %}
+                <span class="eyebrow">INVITATION SPORTIVE</span>
+                <h2>{{ invite.coach_name }} t’invite à rejoindre son coaching.</h2>
+                <p>Réserve tes séances et retrouve tes programmes et ta progression.</p>
+                {% if correct %}
+                    <form method="post" action="{{ path('coach_invite_accept') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                        <label class="checkbox"><input type="checkbox" name="consent" value="1" required> J’accepte que ce coach consulte mes séances et performances et me propose des programmes. Je peux retirer cet accès à tout moment. Mes mesures corporelles ne sont pas partagées par défaut.</label>
+                        <button type="submit">Accepter l’invitation</button>
+                    </form>
+                {% elseif connected %}
+                    <p>Utilise un compte Sportif correspondant à l’adresse qui a reçu l’invitation.</p>
+                    <form method="post" action="{{ path('logout') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                        <button>Changer de compte</button>
+                    </form>
+                {% else %}
+                    <p>Connecte-toi ou crée un compte Sportif avec l’adresse mail invitée, puis accepte l’accompagnement.</p>
+                    <p><a class="button" href="{{ path('register') }}">Créer mon compte</a></p>
+                    <p><a href="{{ path('login') }}">Me connecter</a></p>
+                {% endif %}
+            {% else %}
+                <h2>Invitation indisponible</h2>
+                <p>Demande un nouveau lien à ton coach.</p>
+                <a href="{{ path(connected ? 'home' : 'login') }}">Retour à Fitensis</a>
+            {% endif %}
+        </section>
+    </body>
+</html>
