@@ -94,7 +94,7 @@
         <section class="panel">
             <h2>Anciennes réservations personnelles</h2>
             {% for b in legacyBookings %}
-                <p>{{ b.coach }} · {{ date(b.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }}</p>
+                <p>{{ b.coach }} · {{ date(b.starts_at ~ ' UTC', 'UTC')|date('d/m/Y H:i', 'Europe/Paris')|replace({':': ' h '}) }}</p>
                 <form method="post" action="/coaching/annuler/{{ b.id }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
                     <button class="secondary">Annuler</button>

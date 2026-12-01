@@ -1,16 +1,16 @@
 <div class="calendar-toolbar coach-week-toolbar">
-    <a class="button secondary" href="?date={{ prev|date('Y-m-d') }}{{ filter is defined and filter ? '&coach=' ~ filter : '' }}">← Précédente</a>
-    <strong>Semaine du {{ start|date('d/m/Y') }}</strong>
+    <a class="button secondary" href="?date={{ prev|date('Y-m-d', 'Europe/Paris') }}{{ filter is defined and filter ? '&coach=' ~ filter : '' }}">← Précédente</a>
+    <strong>Semaine du {{ start|date('d/m/Y', 'Europe/Paris') }}</strong>
     <a href="{{ professional|default(false) ? '/coach' : '/coaching' }}">Aujourd’hui</a>
-    <a class="button secondary" href="?date={{ next|date('Y-m-d') }}{{ filter is defined and filter ? '&coach=' ~ filter : '' }}">Suivante →</a>
+    <a class="button secondary" href="?date={{ next|date('Y-m-d', 'Europe/Paris') }}{{ filter is defined and filter ? '&coach=' ~ filter : '' }}">Suivante →</a>
 </div>
 <div class="week-grid coach-week-grid">
     {% for day in days %}
-        <section class="day {{ day|date('Y-m-d') == 'now'|date('Y-m-d','Europe/Paris') ? 'today' : '' }}">
-            <h3>{{ ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][loop.index0] }} <strong>{{ day|date('d/m') }}</strong></h3>
-            {% for a in availabilities|default([])|filter(a => date(a.starts_at,'UTC')|date('Y-m-d','Europe/Paris') == day|date('Y-m-d')) %}
+        <section class="day {{ day|date('Y-m-d', 'Europe/Paris') == 'now'|date('Y-m-d','Europe/Paris') ? 'today' : '' }}">
+            <h3>{{ ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][loop.index0] }} <strong>{{ day|date('d/m', 'Europe/Paris') }}</strong></h3>
+            {% for a in availabilities|default([])|filter(a => date(a.starts_at ~ ' UTC', 'UTC')|date('Y-m-d','Europe/Paris') == day|date('Y-m-d', 'Europe/Paris')) %}
                 <article class="coach-slot">
-                    <strong>Présence : {{ date(a.starts_at,'UTC')|date('H:i','Europe/Paris') }} – {{ date(a.ends_at,'UTC')|date('H:i','Europe/Paris') }}</strong>
+                    <strong>Présence : {{ date(a.starts_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(a.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</strong>
                     <p>{{ a.location }} · {{ a.coach }}</p>
                     <p>{{ a.options|length ? 'Horaires libres' : 'Aucun nouvel horaire libre' }}</p>
                     {% if professional|default(false) %}
@@ -25,12 +25,12 @@
                     {% endif %}
                 </article>
             {% endfor %}
-            {% set daySlots = slots|filter(s => date(s.starts_at,'UTC')|date('Y-m-d','Europe/Paris') == day|date('Y-m-d')) %}
+            {% set daySlots = slots|filter(s => date(s.starts_at ~ ' UTC', 'UTC')|date('Y-m-d','Europe/Paris') == day|date('Y-m-d', 'Europe/Paris')) %}
             {% for s in daySlots %}
                 <article class="coach-slot {{ (s.booked >= s.capacity) ? 'coach-slot-busy' : '' }}">
-                    <strong>{{ date(s.starts_at,'UTC')|date('H:i','Europe/Paris') }} – {{ date(s.ends_at,'UTC')|date('H:i','Europe/Paris') }}</strong>
+                    <strong>{{ date(s.starts_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(s.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</strong>
                     <p>{{ s.title }} · {{ s.capacity == 1 ? 'Individuel' : 'Collectif' }}</p>
-                    {% set duration = ((date(s.ends_at,'UTC').timestamp - date(s.starts_at,'UTC').timestamp) / 60)|round(0,'floor') %}
+                    {% set duration = ((date(s.ends_at ~ ' UTC', 'UTC').timestamp - date(s.starts_at ~ ' UTC', 'UTC').timestamp) / 60)|round(0,'floor') %}
                     <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
                     <p>{{ s.booked }}/{{ s.capacity }} places réservées</p>
                     {% if professional|default(false) %}
@@ -60,7 +60,7 @@
                         <p>{{ s.coach }}</p>
                         {% if s.my_booking %}
                             <span class="pill confirmed">Ma réservation</span>
-                        {% elseif s.booked >= s.capacity or s.starts_at <= now %}
+                        {% elseif s.booked >= s.capacity or s.starts_at <= now or s.personal_overlap|default(false) %}
                             <span class="pill cancelled">Indisponible</span>
                         {% else %}
                             <span class="pill confirmed">{{ s.capacity - s.booked }} place(s) disponible(s)</span>

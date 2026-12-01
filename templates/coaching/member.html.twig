@@ -7,12 +7,12 @@
         <div>
             <span class="eyebrow">ACCOMPAGNEMENT</span>
             <h1>Réserver un coach<span class="accent">.</span></h1>
-            <p>Choisis un créneau disponible dans le calendrier.</p>
+            <p>Réserve plusieurs séances dans la même journée, sans chevauchement de tes horaires.</p>
         </div>
     </div>
     <section class="panel">
         <form method="get" class="form-grid">
-            <input type="hidden" name="date" value="{{ start|date('Y-m-d') }}">
+            <input type="hidden" name="date" value="{{ start|date('Y-m-d', 'Europe/Paris') }}">
             <label>
                 Coach
                 <select name="coach">
@@ -32,10 +32,10 @@
             {% for a in availabilities %}
                 <article class="coach-client-card" id="availability-{{ a.id }}">
                     <strong>{{ a.coach }} · {{ a.location }}</strong>
-                    <p>{{ date(a.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }} – {{ date(a.ends_at,'UTC')|date('H:i','Europe/Paris') }}</p>
+                    <p>{{ date(a.starts_at ~ ' UTC', 'UTC')|date('d/m/Y H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(a.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</p>
                     <p>{{ a.description }}</p>
                     {% if a.options %}
-                        <form method="post" action="/coaching/disponibilite/{{ a.id }}/reserver">
+                        <form method="post" action="/coaching/disponibilite/{{ a.id }}/reserver?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
                             <label>
                                 Horaire et durée estimée
@@ -74,11 +74,11 @@
     <section class="panel">
         <h2>Séances existantes à rejoindre</h2>
         <div class="coach-client-grid">
-            {% for s in slots|filter(s => s.booked < s.capacity and not s.my_booking and s.starts_at > now) %}
+            {% for s in slots|filter(s => s.booked < s.capacity and not s.my_booking and not s.personal_overlap and s.starts_at > now) %}
                 <article class="coach-client-card" id="slot-{{ s.id }}">
                     <strong>{{ s.title }} · {{ s.coach }}</strong>
                     <p>{{ s.capacity == 1 ? 'Individuel' : 'Collectif' }} · {{ s.capacity - s.booked }} place(s) restante(s) sur {{ s.capacity }}</p>
-                    {% set duration = ((date(s.ends_at,'UTC').timestamp - date(s.starts_at,'UTC').timestamp) / 60)|round(0,'floor') %}
+                    {% set duration = ((date(s.ends_at ~ ' UTC', 'UTC').timestamp - date(s.starts_at ~ ' UTC', 'UTC').timestamp) / 60)|round(0,'floor') %}
                     <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
                     {% if s.location %}
                         <p>Lieu : {{ s.location }}</p>
@@ -86,8 +86,8 @@
                     {% if s.description %}
                         <p>{{ s.description }}</p>
                     {% endif %}
-                    <p>{{ date(s.starts_at,'UTC')|date('d/m/Y · H:i','Europe/Paris') }} – {{ date(s.ends_at,'UTC')|date('H:i','Europe/Paris') }}</p>
-                    <form method="post" action="/coaching/reserver/{{ s.id }}">
+                    <p>{{ date(s.starts_at ~ ' UTC', 'UTC')|date('d/m/Y · H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(s.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</p>
+                    <form method="post" action="/coaching/reserver/{{ s.id }}?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
                         <label class="checkbox">
                             <input type="checkbox" name="consent" value="1" required>
@@ -116,11 +116,11 @@
                 {% for b in reservations %}
                     <tr>
                         <td>{{ b.coach }}</td>
-                        <td>{{ date(b.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }} – {{ date(b.ends_at,'UTC')|date('H:i','Europe/Paris') }}</td>
+                        <td>{{ date(b.starts_at ~ ' UTC', 'UTC')|date('d/m/Y H:i', 'Europe/Paris')|replace({':': ' h '}) }} – {{ date(b.ends_at ~ ' UTC', 'UTC')|date('H:i', 'Europe/Paris')|replace({':': ' h '}) }}</td>
                         <td>{{ b.status == 'cancelled' ? 'Annulée' : (b.starts_at > now ? 'Confirmée' : 'Passée') }}</td>
                         <td>
                             {% if b.status == 'confirmed' and b.starts_at > now %}
-                                <form method="post" action="/coaching/annuler/{{ b.id }}" data-confirm="Annuler cette réservation ?">
+                                <form method="post" action="/coaching/annuler/{{ b.id }}?date={{ start|date('Y-m-d', 'Europe/Paris') }}&amp;coach={{ filter }}" data-confirm="Annuler cette réservation ?">
                                     <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
                                     <button class="secondary">Annuler</button>
                                 </form>

@@ -75,10 +75,27 @@ final class CoachCalendar
                 } catch (\InvalidArgumentException) {
                     continue;
                 }
-                $options[] = ['value' => $local.'|'.$duration, 'label' => substr($local, 11).' – '.(new \DateTimeImmutable($to, new \DateTimeZone('UTC')))->setTimezone(self::paris())->format('H:i').' ('.$duration.' min)'];
+                $options[] = ['value' => $local.'|'.$duration, 'label' => self::frenchTime($from).' – '.self::frenchTime($to).' ('.self::durationLabel($duration).')'];
             }
         }
         return $options;
+    }
+
+    public static function frenchTime(string $utc): string
+    {
+        return (new \DateTimeImmutable($utc, new \DateTimeZone('UTC')))
+            ->setTimezone(self::paris())
+            ->format('H \h i');
+    }
+
+    public static function durationLabel(int $minutes): string
+    {
+        $hours = intdiv($minutes, 60);
+        $remaining = $minutes % 60;
+        if ($hours === 0) {
+            return $remaining.' min';
+        }
+        return $hours.' h'.($remaining ? ' '.$remaining.' min' : '');
     }
 
     public static function overlaps(string $aStart, string $aEnd, string $bStart, string $bEnd): bool
