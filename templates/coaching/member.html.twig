@@ -1,12 +1,161 @@
 {% extends 'base.html.twig' %}
-{% block title %}Réserver un coaching · Fitensis{% endblock %}
+{% block title %}
+    Réserver un coaching · Fitensis
+{% endblock %}
 {% block body %}
-<div class="page-head"><div><span class="eyebrow">ACCOMPAGNEMENT</span><h1>Réserver un coach<span class="accent">.</span></h1><p>Choisis un créneau disponible dans le calendrier.</p></div></div>
-<section class="panel"><form method="get" class="form-grid"><input type="hidden" name="date" value="{{ start|date('Y-m-d') }}"><label>Coach<select name="coach"><option value="0">Tous les coachs</option>{% for c in coaches %}<option value="{{ c.id }}" {{ filter == c.id ? 'selected' : '' }}>{{ c.name }}</option>{% endfor %}</select></label><button>Afficher</button></form></section>
-{% include 'coaching/_week.html.twig' with {professional:false} %}
-<section class="panel"><h2>Créneaux disponibles cette semaine</h2><div class="coach-client-grid">
-{% for s in slots|filter(s => s.booked < s.capacity and not s.my_booking and s.starts_at > now) %}<article class="coach-client-card" id="slot-{{ s.id }}"><strong>{{ s.title }} · {{ s.coach }}</strong><p>{{ s.capacity == 1 ? 'Individuel' : 'Collectif' }} · {{ s.capacity - s.booked }} place(s) restante(s) sur {{ s.capacity }}</p>{% set duration = ((date(s.ends_at,'UTC').timestamp - date(s.starts_at,'UTC').timestamp) / 60)|round(0,'floor') %}<p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>{% if s.location %}<p>Lieu : {{ s.location }}</p>{% endif %}{% if s.description %}<p>{{ s.description }}</p>{% endif %}<p>{{ date(s.starts_at,'UTC')|date('d/m/Y · H:i','Europe/Paris') }} – {{ date(s.ends_at,'UTC')|date('H:i','Europe/Paris') }}</p><form method="post" action="/coaching/reserver/{{ s.id }}"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><label class="checkbox"><input type="checkbox" name="consent" value="1" required> J’autorise ce coach à consulter mes séances et performances et à me proposer des séances. Je peux retirer cet accès à tout moment.</label><button>Confirmer ma réservation</button></form></article>{% else %}<p>Aucun créneau libre cette semaine.</p>{% endfor %}
-</div></section>
-<section class="panel table-scroll"><h2>Mes réservations</h2><table><thead><tr><th>Coach</th><th>Créneau</th><th>État</th><th>Action</th></tr></thead><tbody>{% for b in reservations %}<tr><td>{{ b.coach }}</td><td>{{ date(b.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }} – {{ date(b.ends_at,'UTC')|date('H:i','Europe/Paris') }}</td><td>{{ b.status == 'cancelled' ? 'Annulée' : (b.starts_at > now ? 'Confirmée' : 'Passée') }}</td><td>{% if b.status == 'confirmed' and b.starts_at > now %}<form method="post" action="/coaching/annuler/{{ b.id }}" data-confirm="Annuler cette réservation ?"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="secondary">Annuler</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="4">Aucune réservation.</td></tr>{% endfor %}</tbody></table></section>
-<section class="panel"><h2>Mes autorisations de suivi</h2><p>Les mesures corporelles restent privées par défaut. Tu peux choisir de les partager séparément, ou retirer tout le suivi. Cela ne modifie pas les réservations déjà prises.</p>{% for c in clients %}<div class="coach-consent"><strong>{{ c.name }}</strong><form method="post" action="/coaching/mesures/{{ c.id }}"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><label class="checkbox"><input type="checkbox" name="share_body" value="1" {{ c.share_body ? 'checked' : '' }}> J’autorise l’accès à mon suivi corporel (poids, muscles, masse grasse et tour de taille).</label><button class="secondary">Enregistrer</button></form><form method="post" action="/coaching/retirer/{{ c.id }}" data-confirm="Retirer tout accès à tes séances et données de suivi ?"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="secondary">Retirer l’autorisation</button></form></div>{% else %}<p>Aucun coach autorisé.</p>{% endfor %}</section>
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">ACCOMPAGNEMENT</span>
+            <h1>Réserver un coach<span class="accent">.</span></h1>
+            <p>Choisis un créneau disponible dans le calendrier.</p>
+        </div>
+    </div>
+    <section class="panel">
+        <form method="get" class="form-grid">
+            <input type="hidden" name="date" value="{{ start|date('Y-m-d') }}">
+            <label>
+                Coach
+                <select name="coach">
+                    <option value="0">Tous les coachs</option>
+                    {% for c in coaches %}
+                        <option value="{{ c.id }}" {{ filter == c.id ? 'selected' : '' }}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button>Afficher</button>
+        </form>
+    </section>
+    {% include 'coaching/_week.html.twig' with {professional:false} %}
+    <section class="panel">
+        <h2>Présences des coachs à la salle</h2>
+        <div class="coach-client-grid">
+            {% for a in availabilities %}
+                <article class="coach-client-card" id="availability-{{ a.id }}">
+                    <strong>{{ a.coach }} · {{ a.location }}</strong>
+                    <p>{{ date(a.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }} – {{ date(a.ends_at,'UTC')|date('H:i','Europe/Paris') }}</p>
+                    <p>{{ a.description }}</p>
+                    {% if a.options %}
+                        <form method="post" action="/coaching/disponibilite/{{ a.id }}/reserver">
+                            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                            <label>
+                                Horaire et durée estimée
+                                <select name="choice" required>
+                                    {% for o in a.options %}
+                                        <option value="{{ o.value }}">{{ o.label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label>
+                                Type de coaching
+                                <select name="type">
+                                    {% if a.individual %}
+                                        <option value="individual">Individuel</option>
+                                    {% endif %}
+                                    {% if a.group_capacity %}
+                                        <option value="group">Collectif ({{ a.group_capacity }} personnes maximum)</option>
+                                    {% endif %}
+                                </select>
+                            </label>
+                            <label class="checkbox">
+                                <input type="checkbox" name="consent" value="1" required>
+                                J’autorise le suivi de mes séances et performances par ce coach.
+                            </label>
+                            <button>Confirmer ma réservation</button>
+                        </form>
+                    {% else %}
+                        <p>Aucun nouvel horaire libre.</p>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>Aucune présence publiée.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Séances existantes à rejoindre</h2>
+        <div class="coach-client-grid">
+            {% for s in slots|filter(s => s.booked < s.capacity and not s.my_booking and s.starts_at > now) %}
+                <article class="coach-client-card" id="slot-{{ s.id }}">
+                    <strong>{{ s.title }} · {{ s.coach }}</strong>
+                    <p>{{ s.capacity == 1 ? 'Individuel' : 'Collectif' }} · {{ s.capacity - s.booked }} place(s) restante(s) sur {{ s.capacity }}</p>
+                    {% set duration = ((date(s.ends_at,'UTC').timestamp - date(s.starts_at,'UTC').timestamp) / 60)|round(0,'floor') %}
+                    <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
+                    {% if s.location %}
+                        <p>Lieu : {{ s.location }}</p>
+                    {% endif %}
+                    {% if s.description %}
+                        <p>{{ s.description }}</p>
+                    {% endif %}
+                    <p>{{ date(s.starts_at,'UTC')|date('d/m/Y · H:i','Europe/Paris') }} – {{ date(s.ends_at,'UTC')|date('H:i','Europe/Paris') }}</p>
+                    <form method="post" action="/coaching/reserver/{{ s.id }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                        <label class="checkbox">
+                            <input type="checkbox" name="consent" value="1" required>
+                            J’autorise ce coach à consulter mes séances et performances et à me proposer des séances. Je peux retirer cet accès à tout moment.
+                        </label>
+                        <button>Confirmer ma réservation</button>
+                    </form>
+                </article>
+            {% else %}
+                <p>Aucun créneau libre cette semaine.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="panel table-scroll">
+        <h2>Mes réservations</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Coach</th>
+                    <th>Créneau</th>
+                    <th>État</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in reservations %}
+                    <tr>
+                        <td>{{ b.coach }}</td>
+                        <td>{{ date(b.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }} – {{ date(b.ends_at,'UTC')|date('H:i','Europe/Paris') }}</td>
+                        <td>{{ b.status == 'cancelled' ? 'Annulée' : (b.starts_at > now ? 'Confirmée' : 'Passée') }}</td>
+                        <td>
+                            {% if b.status == 'confirmed' and b.starts_at > now %}
+                                <form method="post" action="/coaching/annuler/{{ b.id }}" data-confirm="Annuler cette réservation ?">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                                    <button class="secondary">Annuler</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">Aucune réservation.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="panel">
+        <h2>Mes autorisations de suivi</h2>
+        <p>Les mesures corporelles restent privées par défaut. Tu peux choisir de les partager séparément, ou retirer tout le suivi. Cela ne modifie pas les réservations déjà prises.</p>
+        {% for c in clients %}
+            <div class="coach-consent">
+                <strong>{{ c.name }}</strong>
+                <form method="post" action="/coaching/mesures/{{ c.id }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                    <label class="checkbox">
+                        <input type="checkbox" name="share_body" value="1" {{ c.share_body ? 'checked' : '' }}>
+                        J’autorise l’accès à mon suivi corporel (poids, muscles, masse grasse et tour de taille).
+                    </label>
+                    <button class="secondary">Enregistrer</button>
+                </form>
+                <form method="post" action="/coaching/retirer/{{ c.id }}" data-confirm="Retirer tout accès à tes séances et données de suivi ?">
+                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                    <button class="secondary">Retirer l’autorisation</button>
+                </form>
+            </div>
+        {% else %}
+            <p>Aucun coach autorisé.</p>
+        {% endfor %}
+    </section>
 {% endblock %}

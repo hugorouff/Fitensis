@@ -1,1 +1,32 @@
-<div class="coach-chart-grid">{% for c in charts %}<section class="panel"><h2>{{ c.label }}</h2><strong class="coach-chart-value">{{ c.latest|number_format(1,',',' ') }} {{ c.unit }}</strong><p>Variation sur la période : {{ c.delta > 0 ? '+' : '' }}{{ c.delta|number_format(1,',',' ') }} {{ c.unit }}</p><svg viewBox="0 0 400 150" width="100%" role="img" aria-label="Évolution {{ c.label }}"><path d="M12 12 V108 H388" fill="none" stroke="currentColor" opacity=".2"/><polyline points="{{ c.points }}" fill="none" stroke="#00778B" stroke-width="3" stroke-linejoin="round"/>{% for p in c.coords %}{% set xy=p|split(',') %}<circle cx="{{ xy[0] }}" cy="{{ xy[1] }}" r="3" fill="#00778B"><title>{{ c.labels[loop.index0] }}</title></circle>{% endfor %}<text x="12" y="137" font-size="11" fill="currentColor">{{ c.first|date('d/m/Y') }}</text>{% if c.first != c.last %}<text x="388" y="137" text-anchor="end" font-size="11" fill="currentColor">{{ c.last|date('d/m/Y') }}</text>{% endif %}</svg><small>Valeurs entre {{ c.min|number_format(1,',',' ') }} et {{ c.max|number_format(1,',',' ') }} {{ c.unit }}</small></section>{% else %}<p class="muted">Aucune mesure enregistrée sur cette période.</p>{% endfor %}</div>
+<div class="coach-chart-grid">
+    {% for c in charts %}
+        <section class="panel">
+            <h2>{{ c.label }}</h2>
+            <strong class="coach-chart-value">{{ c.latest|number_format(1,',',' ') }} {{ c.unit }}</strong>
+            <p>Variation sur la période : {{ c.delta > 0 ? '+' : '' }}{{ c.delta|number_format(1,',',' ') }} {{ c.unit }}</p>
+            <svg viewBox="0 0 400 150" width="100%" role="img" aria-label="Évolution {{ c.label }}">
+                <path d="M12 12 V108 H388" fill="none" stroke="currentColor" opacity=".2"/>
+                <polyline points="{{ c.points }}" fill="none" stroke="#00778B" stroke-width="3" stroke-linejoin="round"/>
+                {% for p in c.coords %}
+                    {% set xy=p|split(',') %}
+                    <circle cx="{{ xy[0] }}" cy="{{ xy[1] }}" r="3" fill="#00778B">
+                        <title>
+                            {{ c.labels[loop.index0] }}
+                        </title>
+                    </circle>
+                {% endfor %}
+                <text x="12" y="137" font-size="11" fill="currentColor">
+                    {{ c.first|date('d/m/Y') }}
+                </text>
+                {% if c.first != c.last %}
+                    <text x="388" y="137" text-anchor="end" font-size="11" fill="currentColor">
+                        {{ c.last|date('d/m/Y') }}
+                    </text>
+                {% endif %}
+            </svg>
+            <small>Valeurs entre {{ c.min|number_format(1,',',' ') }} et {{ c.max|number_format(1,',',' ') }} {{ c.unit }}</small>
+        </section>
+    {% else %}
+        <p class="muted">Aucune mesure enregistrée sur cette période.</p>
+    {% endfor %}
+</div>

@@ -8,6 +8,23 @@
     {% for day in days %}
         <section class="day {{ day|date('Y-m-d') == 'now'|date('Y-m-d','Europe/Paris') ? 'today' : '' }}">
             <h3>{{ ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][loop.index0] }} <strong>{{ day|date('d/m') }}</strong></h3>
+            {% for a in availabilities|default([])|filter(a => date(a.starts_at,'UTC')|date('Y-m-d','Europe/Paris') == day|date('Y-m-d')) %}
+                <article class="coach-slot">
+                    <strong>Présence : {{ date(a.starts_at,'UTC')|date('H:i','Europe/Paris') }} – {{ date(a.ends_at,'UTC')|date('H:i','Europe/Paris') }}</strong>
+                    <p>{{ a.location }} · {{ a.coach }}</p>
+                    <p>{{ a.options|length ? 'Horaires libres' : 'Aucun nouvel horaire libre' }}</p>
+                    {% if professional|default(false) %}
+                        {% if a.ends_at > now %}
+                            <form method="post" action="/coach/disponibilite/{{ a.id }}/supprimer">
+                                <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                                <button class="small secondary">Retirer la présence</button>
+                            </form>
+                        {% endif %}
+                    {% elseif a.options %}
+                        <a class="button small" href="#availability-{{ a.id }}">Choisir une séance</a>
+                    {% endif %}
+                </article>
+            {% endfor %}
             {% set daySlots = slots|filter(s => date(s.starts_at,'UTC')|date('Y-m-d','Europe/Paris') == day|date('Y-m-d')) %}
             {% for s in daySlots %}
                 <article class="coach-slot {{ (s.booked >= s.capacity) ? 'coach-slot-busy' : '' }}">
@@ -17,17 +34,41 @@
                     <p>Durée estimée : {{ (duration / 60)|round(0,'floor') }} h {{ duration % 60 }} min</p>
                     <p>{{ s.booked }}/{{ s.capacity }} places réservées</p>
                     {% if professional|default(false) %}
-                        {% if s.starts_at <= now %}<span class="pill cancelled">Passé</span>{% elseif s.booked >= s.capacity %}<span class="pill cancelled">Complet</span>{% else %}<span class="pill confirmed">{{ s.capacity - s.booked }} place(s) libre(s)</span>{% endif %}
-                        {% for person in s.participants %}<p>{{ person.member }}</p>{% if s.starts_at > now %}<form method="post" action="/coaching/annuler/{{ person.booking_id }}?mode=coach" data-confirm="Annuler cette réservation ?"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="small secondary">Annuler cette place</button></form>{% endif %}{% endfor %}
-                        {% if s.starts_at > now and s.booked == 0 %}<form method="post" action="/coach/creneau/{{ s.id }}/supprimer"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="small secondary">Retirer</button></form>{% endif %}
+                        {% if s.starts_at <= now %}
+                            <span class="pill cancelled">Passé</span>
+                        {% elseif s.booked >= s.capacity %}
+                            <span class="pill cancelled">Complet</span>
+                        {% else %}
+                            <span class="pill confirmed">{{ s.capacity - s.booked }} place(s) libre(s)</span>
+                        {% endif %}
+                        {% for person in s.participants %}
+                            <p>{{ person.member }}</p>
+                            {% if s.starts_at > now %}
+                                <form method="post" action="/coaching/annuler/{{ person.booking_id }}?mode=coach" data-confirm="Annuler cette réservation ?">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                                    <button class="small secondary">Annuler cette place</button>
+                                </form>
+                            {% endif %}
+                        {% endfor %}
+                        {% if s.starts_at > now and s.booked == 0 %}
+                            <form method="post" action="/coach/creneau/{{ s.id }}/supprimer">
+                                <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                                <button class="small secondary">Retirer</button>
+                            </form>
+                        {% endif %}
                     {% else %}
                         <p>{{ s.coach }}</p>
-                        {% if s.my_booking %}<span class="pill confirmed">Ma réservation</span>
-                        {% elseif s.booked >= s.capacity or s.starts_at <= now %}<span class="pill cancelled">Indisponible</span>
-                        {% else %}<span class="pill confirmed">{{ s.capacity - s.booked }} place(s) disponible(s)</span><a class="button small" href="#slot-{{ s.id }}">Réserver</a>{% endif %}
+                        {% if s.my_booking %}
+                            <span class="pill confirmed">Ma réservation</span>
+                        {% elseif s.booked >= s.capacity or s.starts_at <= now %}
+                            <span class="pill cancelled">Indisponible</span>
+                        {% else %}
+                            <span class="pill confirmed">{{ s.capacity - s.booked }} place(s) disponible(s)</span>
+                            <a class="button small" href="#slot-{{ s.id }}">Réserver</a>
+                        {% endif %}
                     {% endif %}
                 </article>
-            {% else %}<p class="muted">Aucun créneau</p>{% endfor %}
+            {% endfor %}
         </section>
     {% endfor %}
 </div>

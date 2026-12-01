@@ -1,12 +1,125 @@
 {% extends 'base.html.twig' %}
-{% block title %}Espace coach · Fitensis{% endblock %}
+{% block title %}
+    Espace coach · Fitensis
+{% endblock %}
 {% block body %}
-<div class="page-head"><div><span class="eyebrow">FITENSIS PRO</span><h1>Espace coach<span class="accent">.</span></h1><p>Ton calendrier et tes sportifs accompagnés.</p></div><a class="button" href="#creer-creneau">Publier un créneau</a></div>
-<div class="perf-kpis"><article class="panel"><strong>{{ clients|length }}</strong><span>sportifs suivis</span></article><article class="panel"><strong>{{ upcoming }}</strong><span>réservations à venir</span></article><article class="panel"><strong>{{ slots|length }}</strong><span>créneaux de la semaine</span></article></div>
-<h2>Calendrier des coachings</h2><p class="muted">Heure de Paris. Les séances sont verrouillées lorsque toutes les places sont réservées.</p>
-{% include 'coaching/_week.html.twig' with {professional:true} %}
-<section class="panel" id="creer-creneau"><h2>Publier un créneau</h2><form method="post" action="/coach/creneau" class="form-grid"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><label>Début (heure de Paris)<input type="datetime-local" name="start" required></label><label>Fin<input type="datetime-local" name="end" required></label><label>Nom de la séance<input name="title" required maxlength="150" value="Coaching"></label><label>Lieu<input name="location" maxlength="250"></label><label>Description<textarea name="description" maxlength="2000"></textarea></label><label>Organisation<select name="mode"><option value="single">Une séance sur toute la plage</option><option value="multiple">Plusieurs séances successives</option></select></label><label>Durée par séance (minutes, pour plusieurs séances)<input type="number" name="duration" min="15" max="480" value="120" required></label><label>Pause entre séances (minutes)<input type="number" name="pause" min="0" max="120" value="0" required></label><label>Participants maximum par séance<input type="number" name="capacity" min="1" max="100" value="1" required><small>1 = individuel ; 2 ou plus = collectif.</small></label><button>Publier les séances</button></form></section>
-<section class="panel"><h2>Mes sportifs</h2><p>Chaque sportif peut autoriser ou retirer le suivi de ses séances et performances.</p><div class="coach-client-grid">{% for c in clients %}<a class="coach-client-card" href="/coach/client/{{ c.id }}"><strong>{{ c.name }}</strong><span>Gérer ses séances et sa progression →</span></a>{% else %}<p>Aucun sportif n’a encore autorisé le suivi.</p>{% endfor %}</div></section>
-{% if legacyBookings %}<section class="panel"><h2>Anciennes réservations personnelles</h2>{% for b in legacyBookings %}<p>{{ b.coach }} · {{ date(b.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }}</p><form method="post" action="/coaching/annuler/{{ b.id }}"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="secondary">Annuler</button></form>{% endfor %}</section>{% endif %}
-{% if legacyPermissions %}<section class="panel"><h2>Autorisations de suivi personnelles existantes</h2>{% for c in legacyPermissions %}<p>{{ c.name }}</p><form method="post" action="/coaching/mesures/{{ c.id }}"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><label><input type="checkbox" name="share_body" value="1" {{ c.share_body ? 'checked' : '' }}> Partager mes mesures corporelles</label><button>Enregistrer</button></form><form method="post" action="/coaching/retirer/{{ c.id }}"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><button class="secondary">Retirer l’autorisation</button></form>{% endfor %}</section>{% endif %}
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">FITENSIS PRO</span>
+            <h1>Espace coach<span class="accent">.</span></h1>
+            <p>Ton calendrier et tes sportifs accompagnés.</p>
+        </div>
+        <a class="button" href="#creer-creneau">Publier un créneau</a>
+    </div>
+    <div class="perf-kpis">
+        <article class="panel">
+            <strong>{{ clients|length }}</strong>
+            <span>sportifs suivis</span>
+        </article>
+        <article class="panel">
+            <strong>{{ upcoming }}</strong>
+            <span>réservations à venir</span>
+        </article>
+        <article class="panel">
+            <strong>{{ slots|length }}</strong>
+            <span>créneaux de la semaine</span>
+        </article>
+    </div>
+    <h2>Calendrier des coachings</h2>
+    <p class="muted">Heure de Paris. Les présences à la salle sont distinctes des séances réservées.</p>
+    {% include 'coaching/_week.html.twig' with {professional:true} %}
+    <section class="panel" id="creer-creneau">
+        <h2>Publier une présence à la salle</h2>
+        <form method="post" action="/coach/creneau" class="form-grid">
+            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+            <label>
+                Arrivée (heure de Paris)
+                <input type="datetime-local" name="start" required>
+            </label>
+            <label>
+                Départ
+                <input type="datetime-local" name="end" required>
+            </label>
+            <label>
+                Salle de sport
+                <input name="location" maxlength="250" required>
+            </label>
+            <label>
+                Nom du coaching
+                <input name="title" maxlength="150" value="Coaching">
+            </label>
+            <label>
+                Description
+                <textarea name="description" maxlength="2000"></textarea>
+            </label>
+            <fieldset>
+                <legend>Durées autorisées</legend>
+                {% for d in [30,60,90,120,150,180] %}
+                    <label class="checkbox">
+                        <input type="checkbox" name="durations[]" value="{{ d }}" {{ d <= 120 ? 'checked' : '' }}>
+                        {{ d }} minutes
+                    </label>
+                {% endfor %}
+            </fieldset>
+            <fieldset>
+                <legend>Types de séances</legend>
+                <label class="checkbox">
+                    <input type="checkbox" name="individual" value="1" checked>
+                    Individuel
+                </label>
+                <label class="checkbox">
+                    <input type="checkbox" name="group" value="1">
+                    Collectif
+                </label>
+                <label>
+                    Participants maximum en collectif
+                    <input type="number" name="capacity" min="2" max="100" value="4">
+                </label>
+            </fieldset>
+            <button>Publier ma disponibilité</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Mes sportifs</h2>
+        <p>Chaque sportif peut autoriser ou retirer le suivi de ses séances et performances.</p>
+        <div class="coach-client-grid">
+            {% for c in clients %}
+                <a class="coach-client-card" href="/coach/client/{{ c.id }}"><strong>{{ c.name }}</strong><span>Gérer ses séances et sa progression →</span></a>
+            {% else %}
+                <p>Aucun sportif n’a encore autorisé le suivi.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% if legacyBookings %}
+        <section class="panel">
+            <h2>Anciennes réservations personnelles</h2>
+            {% for b in legacyBookings %}
+                <p>{{ b.coach }} · {{ date(b.starts_at,'UTC')|date('d/m/Y H:i','Europe/Paris') }}</p>
+                <form method="post" action="/coaching/annuler/{{ b.id }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                    <button class="secondary">Annuler</button>
+                </form>
+            {% endfor %}
+        </section>
+    {% endif %}
+    {% if legacyPermissions %}
+        <section class="panel">
+            <h2>Autorisations de suivi personnelles existantes</h2>
+            {% for c in legacyPermissions %}
+                <p>{{ c.name }}</p>
+                <form method="post" action="/coaching/mesures/{{ c.id }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                    <label>
+                        <input type="checkbox" name="share_body" value="1" {{ c.share_body ? 'checked' : '' }}>
+                        Partager mes mesures corporelles
+                    </label>
+                    <button>Enregistrer</button>
+                </form>
+                <form method="post" action="/coaching/retirer/{{ c.id }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                    <button class="secondary">Retirer l’autorisation</button>
+                </form>
+            {% endfor %}
+        </section>
+    {% endif %}
 {% endblock %}
