@@ -33,6 +33,13 @@
             {% endif %}
             <form method="post" action="/inscription">
                 <input type="hidden" name="_token" value="{{ csrf_token('gym') }}" /><label>
+                    Type de compte
+                    <select name="role" required>
+                        <option value="member"{% if role == 'member' %} selected{% endif %}>Sportif</option>
+                        <option value="coach"{% if role == 'coach' %} selected{% endif %}>Coach</option>
+                    </select>
+                    <small>Sportif : entraînements et suivi personnel. Coach : toutes ces fonctionnalités, avec un espace professionnel supplémentaire.</small>
+                </label><label>
                     Nom complet<input
                         name="name"
                         value="{{ name }}"

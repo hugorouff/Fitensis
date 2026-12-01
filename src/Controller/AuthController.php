@@ -59,17 +59,22 @@ class AuthController extends AbstractController
     public function register(Request $r, GymStore $store): Response
     {
         if ($store->user()) {
-            return $this->redirect('/');
+            return $this->redirectToRoute($store->user()['role'] === 'coach' ? 'coach_dashboard' : 'home');
         }
         $error = null;
         $name = '';
         $email = '';
+        $role = 'member';
         if ($r->isMethod('POST')) {
             $name = trim($r->request->getString('name'));
             $email = mb_strtolower(trim($r->request->getString('email')));
+            $role = $r->request->getString('role', 'member');
             $password = $r->request->getString('password');
             $confirmation = $r->request->getString('confirmation');
-            if (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
+            if (!in_array($role, ['member', 'coach'], true)) {
+                $error = 'Choisis un profil Sportif ou Coach.';
+                $role = 'member';
+            } elseif (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
                 $error = 'Renseigne ton nom (2 à 150 caractères).';
             } elseif (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $error = 'Renseigne une adresse mail valide.';
@@ -79,24 +84,24 @@ class AuthController extends AbstractController
                 $error = 'Les deux mots de passe ne correspondent pas.';
             } else {
                 try {
-                    // Public registration always creates a member, regardless of submitted fields.
+                    // Only the two public roles are accepted; admin is never self-assigned.
                     $id = $store->insertAndGetId('users', [
                         'name' => $name,
                         'email' => $email,
                         'password' => password_hash($password, PASSWORD_DEFAULT),
-                        'role' => 'member',
+                        'role' => $role,
                         'active' => 1,
                     ]);
                     $r->getSession()->migrate(true);
                     $r->getSession()->set('user_id', $id);
                     $this->addFlash('success', 'Ton compte est créé. Bienvenue au club !');
-                    return $this->redirect('/');
+                    return $this->redirectToRoute($role === 'coach' ? 'coach_dashboard' : 'home');
                 } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
                     $error = 'Cette adresse mail est déjà utilisée. Connecte-toi avec ton compte.';
                 }
             }
         }
-        return $this->render('register.html.twig', compact('error', 'name', 'email'));
+        return $this->render('register.html.twig', compact('error', 'name', 'email', 'role'));
     }
 
     #[Route('/deconnexion', name: 'logout', methods: ['POST'])]
