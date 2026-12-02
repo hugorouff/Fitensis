@@ -57,34 +57,125 @@
                 refresh();
             }
         });
-        let timer, sequence = 0;
-        list.addEventListener('input', e => {
-            if (!e.target.matches('input[name$="[name]"]')) return;
-            clearTimeout(timer);
-            const q = e.target.value.trim(), current = ++sequence;
-            if (q.length < 2) return;
-            timer = setTimeout(async () => {
-                try {
-                    const groups = [...planner.querySelectorAll('input[name="muscles[]"]:checked')].map(box => box.value);
-                    // The existing catalogue API accepts one muscle per request.
-                    // Use a single bounded request, then filter the returned catalogue locally.
-                    const params = new URLSearchParams({search: q, limit: groups.length > 1 ? '500' : '12'});
-                    if (groups.length === 1) params.set('muscle', groups[0]);
-                    const response = await fetch('/api/exercises?' + params);
-                    if (!response.ok) return;
-                    const payload = await response.json();
-                    if (current !== sequence) return;
-                    const datalist = document.getElementById('coach-exercise-list');
-                    datalist.replaceChildren();
-                    const matches = (payload.data || []).filter(exercise => !groups.length || groups.some(group => exercise.primaryGroup === group || (exercise.secondaryGroups || []).includes(group)));
-                    for (const exercise of matches.slice(0, 20)) {
-                        const option = document.createElement('option');
-                        option.value = exercise.name_fr || exercise.name;
-                        datalist.append(option);
+        const panel = planner.querySelector('[data-coach-suggestions]');
+        const status = panel?.querySelector('[data-coach-suggestion-status]');
+        const results = panel?.querySelector('[data-coach-suggestion-results]');
+        const datalist = document.getElementById('coach-exercise-list');
+        const selected = () => [...planner.querySelectorAll('input[name="muscles[]"]:checked')];
+        const exerciseName = exercise => String(exercise.name_fr || exercise.name || '').trim();
+        async function catalogue(group, query, signal) {
+            const params = new URLSearchParams({search: query, limit: '16'});
+            if (group) {
+                params.set('muscle', group);
+                params.set('include_secondary', '0');
+            }
+            const response = await fetch('/api/exercises?' + params, {signal});
+            if (!response.ok) throw new Error('Catalogue indisponible');
+            const payload = await response.json();
+            if (!Array.isArray(payload.data)) throw new Error('Catalogue invalide');
+            return payload.data;
+        }
+        function insertExercise(name) {
+            const fields = () => [...list.querySelectorAll('input[name$="[name]"]')];
+            let field = fields().find(input => !input.value.trim());
+            if (!field && fields().length < 20) {
+                add.click();
+                field = fields().find(input => !input.value.trim());
+            }
+            if (!field) {
+                status.textContent = 'La séance contient déjà 20 exercices.';
+                return;
+            }
+            field.value = name;
+            field.focus();
+        }
+        let suggestionsRequest;
+        async function suggestions() {
+            if (!panel) return;
+            suggestionsRequest?.abort();
+            const request = new AbortController();
+            suggestionsRequest = request;
+            const groups = selected();
+            results.replaceChildren();
+            if (!groups.length) {
+                status.textContent = 'Sélectionne un muscle pour afficher les suggestions.';
+                return;
+            }
+            status.textContent = 'Chargement des exercices…';
+            let total = 0;
+            let errors = 0;
+            // Fetch in small batches to avoid overloading the catalogue server.
+            for (let offset = 0; offset < groups.length; offset += 3) {
+                const batch = await Promise.allSettled(groups.slice(offset, offset + 3).map(async box => ({
+                    label: box.closest('label')?.textContent.trim() || box.value,
+                    exercises: await catalogue(box.value, '', request.signal)
+                })));
+                if (request.signal.aborted) return;
+                for (const entry of batch) {
+                    if (entry.status !== 'fulfilled') { errors++; continue; }
+                    const names = [...new Set(entry.value.exercises.map(exerciseName).filter(Boolean))].slice(0, 6);
+                    if (!names.length) continue;
+                    const section = document.createElement('div');
+                    section.style.flexBasis = '100%';
+                    const heading = document.createElement('h4');
+                    heading.textContent = entry.value.label;
+                    section.append(heading);
+                    const actions = document.createElement('div');
+                    actions.className = 'actions';
+                    for (const name of names) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'secondary small';
+                        button.textContent = '+ ' + name;
+                        button.addEventListener('click', () => insertExercise(name));
+                        actions.append(button);
+                        total++;
                     }
-                } catch (_) {}
+                    section.append(actions);
+                    results.append(section);
+                }
+            }
+            status.textContent = total
+                ? 'Clique sur un exercice pour l’ajouter à la séance.' + (errors ? ' Certains groupes sont indisponibles.' : '')
+                : (errors ? 'Catalogue indisponible. Réessaie ou saisis un exercice manuellement.' : 'Aucun exercice correspondant. Essaie un autre muscle.');
+        }
+        let timer;
+        let searchRequest;
+        list.addEventListener('input', event => {
+            if (!event.target.matches('input[name$="[name]"]')) return;
+            clearTimeout(timer);
+            searchRequest?.abort();
+            datalist.replaceChildren();
+            const query = event.target.value.trim();
+            if (query.length < 2) return;
+            const request = new AbortController();
+            searchRequest = request;
+            timer = setTimeout(async () => {
+                const groups = selected().map(box => box.value);
+                const names = new Set();
+                const filters = groups.length ? groups : [''];
+                for (let offset = 0; offset < filters.length; offset += 3) {
+                    const batch = await Promise.allSettled(filters.slice(offset, offset + 3).map(group => catalogue(group, query, request.signal)));
+                    if (request.signal.aborted) return;
+                    for (const result of batch) {
+                        if (result.status === 'fulfilled') result.value.map(exerciseName).filter(Boolean).forEach(name => names.add(name));
+                    }
+                }
+                for (const name of [...names].slice(0, 40)) {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    datalist.append(option);
+                }
             }, 300);
         });
+        planner.addEventListener('change', event => {
+            if (!event.target.matches('input[name="muscles[]"]')) return;
+            clearTimeout(timer);
+            searchRequest?.abort();
+            datalist.replaceChildren();
+            suggestions();
+        });
+        suggestions();
         refresh();
     }
 

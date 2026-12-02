@@ -105,7 +105,11 @@
                 {% endfor %}
             </div>
             <h3>Exercices</h3>
-            <p class="muted">Les suggestions du catalogue suivent les muscles cochés.</p>
+            <p class="muted">Coche les muscles à travailler pour découvrir les exercices du catalogue.</p>
+            <section data-coach-suggestions aria-label="Suggestions d'exercices">
+                <p data-coach-suggestion-status role="status" aria-live="polite">Sélectionne un muscle pour afficher les suggestions.</p>
+                <div data-coach-suggestion-results class="actions"></div>
+            </section>
             <div data-coach-exercises>
                 {% for item in items %}
                     {% include 'coaching/_exercise.html.twig' with {index:loop.index0,item:item} %}
