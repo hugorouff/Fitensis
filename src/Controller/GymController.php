@@ -443,7 +443,7 @@ class GymController extends AbstractController
     #[Route(
         '/export/{type}.csv',
         methods: ['GET'],
-        requirements: ['type' => 'workouts|measurements|members'],
+        requirements: ['type' => 'measurements|members'],
     )]
     public function export(string $type): Response
     {

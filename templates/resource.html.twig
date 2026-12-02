@@ -19,7 +19,7 @@
                 {{ titles[resource] }}<span class="accent">.</span>
             </h1>
         </div>
-        {% if resource in ['workouts', 'measurements'] %}
+        {% if resource == 'measurements' %}
             <a class="button secondary" href="/export/{{ resource }}.csv">Exporter en CSV</a>
         {% endif %}
     </div>

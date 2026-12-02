@@ -519,7 +519,7 @@ final class PerformanceExcel
             ) > 25000
         ) {
             throw new \InvalidArgumentException(
-                "L’export Excel est limité à 25 000 lignes. Utilise les exports CSV pour cet historique.",
+                "L’export Excel est limité à 25 000 lignes. Contacte l’administration si ton historique dépasse cette limite.",
             );
         }
         $logs = $template
@@ -536,7 +536,7 @@ final class PerformanceExcel
             );
         if (count($logs) + count($measures) > 25000) {
             throw new \InvalidArgumentException(
-                "L’export Excel est limité à 25 000 lignes. Utilise les exports CSV pour cet historique.",
+                "L’export Excel est limité à 25 000 lignes. Contacte l’administration si ton historique dépasse cette limite.",
             );
         }
         $book = new Spreadsheet();
