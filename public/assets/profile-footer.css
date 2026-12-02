@@ -1,0 +1,156 @@
+.fitensis-workspace .profile-form {
+    display: grid;
+    gap: 20px;
+    max-width: 100%;
+}
+.fitensis-workspace .profile-panel {
+    margin: 0;
+    padding: clamp(18px, 3vw, 28px);
+}
+.fitensis-workspace .profile-panel h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+}
+.fitensis-workspace .profile-description {
+    margin: 0 0 22px;
+    color: #42636a;
+    font-size: 15px;
+}
+.fitensis-workspace .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px 22px;
+    border-top: 1px solid #c3e0d5;
+    padding-top: 20px;
+}
+.fitensis-workspace .profile-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.fitensis-workspace .profile-grid input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    font-size: 15px;
+    font-weight: 400;
+}
+.fitensis-workspace .profile-grid input:disabled {
+    background: #edf4f1;
+    color: #36545b;
+    opacity: 1;
+}
+.fitensis-workspace .profile-wide {
+    grid-column: 1 / -1;
+}
+.fitensis-workspace .profile-note {
+    margin: 0;
+    padding: 12px 15px;
+    border-left: 3px solid #00778b;
+    border-radius: 6px;
+    background: #edf5f2;
+    color: #254b54;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.fitensis-workspace .profile-save {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+}
+.fitensis-workspace .profile-save p {
+    margin: 0;
+    font-size: 14px;
+    color: #42636a;
+}
+.fitensis-workspace .profile-save button {
+    min-height: 48px;
+    padding: 12px 24px;
+    background: #00778b;
+    color: #fff;
+    font-size: 15px;
+    border-radius: 10px;
+}
+.fitensis-workspace .profile-save button:hover {
+    background: #005769;
+}
+.fitensis-workspace .app-footer {
+    box-sizing: border-box;
+    margin-top: 32px;
+    margin-bottom: 24px;
+    padding: 22px;
+    background: #eaf5f0;
+    color: #12313a;
+    border: 1px solid #b5d8ca;
+    border-radius: 14px;
+    font-size: 14px;
+}
+.fitensis-workspace .footer-heading {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+}
+.fitensis-workspace .app-footer .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.fitensis-workspace .app-footer .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 9px 14px;
+    border: 1px solid #82c4a8;
+    border-radius: 9px;
+    background: #fff;
+    color: #005769;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.fitensis-workspace .app-footer .footer-links a:hover {
+    background: #00778b;
+    color: #fff;
+}
+.fitensis-workspace .app-footer p {
+    margin: 16px 0 0;
+    color: #36545b;
+    font-size: 13px;
+}
+.fitensis-workspace .profile-save button:focus-visible,
+.fitensis-workspace .app-footer a:focus-visible {
+    outline: 3px solid #00778b;
+    outline-offset: 3px;
+}
+@media (max-width: 640px) {
+    .fitensis-workspace .profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .fitensis-workspace .profile-save {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .fitensis-workspace .app-footer .footer-links a {
+        flex: 1 1 140px;
+        justify-content: center;
+        text-align: center;
+    }
+}
+@media print {
+    .fitensis-workspace .app-footer,
+    .fitensis-workspace .profile-save {
+        display: none;
+    }
+}

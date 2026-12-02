@@ -1,36 +1,53 @@
 {% extends 'base.html.twig' %}
+
+{% block title %}Mon profil | Fitensis{% endblock %}
+
 {% block body %}
     <div class="page-head">
         <div>
-            <span class="eyebrow">VOTRE ESPACE PERSONNEL</span><h1>
-                Mon profil<span class="accent">.</span>
-            </h1>
+            <span class="eyebrow">VOTRE ESPACE PERSONNEL</span>
+            <h1>Mon profil<span class="accent">.</span></h1>
         </div>
     </div>
-    <section class="panel">
-        <form method="post" class="form-grid">
-            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}" /><label>
-                Nom complet<input name="name" value="{{ gym.user.name }}" required />
-            </label><label>
-                Téléphone<input name="phone" value="{{ gym.user.phone }}" />
-            </label><label>
-                Adresse mail<input type="email" value="{{ gym.user.email }}" disabled /><small>
-                    La salle peut modifier votre adresse.
-                </small>
-            </label><label>
-                Mot de passe actuel<input
-                    type="password"
-                    name="current_password"
-                    autocomplete="current-password"
-                />
-            </label><label>
-                Nouveau mot de passe<input
-                    type="password"
-                    name="password"
-                    minlength="12"
-                    autocomplete="new-password"
-                /><small>12 caractères minimum, laisser vide pour conserver.</small>
-            </label><button>Enregistrer</button>
-        </form>
-    </section>
+    <form method="post" class="profile-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}" />
+        <section class="panel profile-panel" aria-labelledby="profile-contact">
+            <h2 id="profile-contact">Informations personnelles</h2>
+            <p class="profile-description">Gérez vos informations de contact.</p>
+            <div class="profile-grid">
+                <label>
+                    Nom complet
+                    <input name="name" value="{{ gym.user.name }}" autocomplete="name" required />
+                </label>
+                <label>
+                    Téléphone
+                    <input type="tel" name="phone" value="{{ gym.user.phone }}" autocomplete="tel" />
+                </label>
+                <label class="profile-wide">
+                    Adresse mail
+                    <input type="email" value="{{ gym.user.email }}" disabled aria-describedby="profile-email-note" />
+                </label>
+                <p class="profile-note profile-wide" id="profile-email-note">La salle peut modifier votre adresse mail.</p>
+            </div>
+        </section>
+        <section class="panel profile-panel" aria-labelledby="profile-security">
+            <h2 id="profile-security">Sécurité du compte</h2>
+            <p class="profile-description">Modifiez votre mot de passe si nécessaire.</p>
+            <div class="profile-grid">
+                <label>
+                    Mot de passe actuel
+                    <input type="password" name="current_password" autocomplete="current-password" />
+                </label>
+                <label>
+                    Nouveau mot de passe
+                    <input type="password" name="password" minlength="12" autocomplete="new-password" aria-describedby="profile-password-note" />
+                </label>
+                <p class="profile-note profile-wide" id="profile-password-note">12 caractères minimum. Laissez les champs de mot de passe vides pour conserver votre mot de passe actuel.</p>
+            </div>
+        </section>
+        <div class="profile-save">
+            <p>Pensez à enregistrer vos modifications.</p>
+            <button type="submit">Enregistrer les modifications</button>
+        </div>
+    </form>
 {% endblock %}
