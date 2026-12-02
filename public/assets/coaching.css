@@ -196,3 +196,139 @@ label.coach-checkbox input[type="checkbox"] {
     white-space: pre-wrap;
 }
 
+
+/* Presence form: scoped layout independent of the global form-grid rules. */
+#creer-creneau .coach-availability-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+#creer-creneau .coach-form-section {
+    display: grid;
+    gap: .85rem;
+    min-width: 0;
+    margin: 0;
+    padding: 1.1rem;
+    border: 1px solid #c5e1d7;
+    border-radius: 12px;
+}
+
+#creer-creneau .coach-form-section h3,
+#creer-creneau .coach-form-section p {
+    margin: 0;
+}
+
+#creer-creneau .coach-form-section legend,
+#creer-creneau .coach-muscle-section legend {
+    padding: 0 .4rem;
+    font-weight: 700;
+}
+
+#creer-creneau .coach-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+#creer-creneau .coach-form-wide {
+    grid-column: 1 / -1;
+}
+
+#creer-creneau .coach-form-grid label,
+#creer-creneau .coach-capacity {
+    display: grid;
+    gap: .5rem;
+    min-width: 0;
+    margin: 0;
+}
+
+#creer-creneau .coach-form-grid :is(input, textarea),
+#creer-creneau .coach-capacity input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+#creer-creneau .coach-option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: .55rem;
+    align-items: start;
+}
+
+#creer-creneau label.coach-option {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .65rem;
+    padding: .65rem .8rem;
+    min-height: 42px;
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid #c5e1d7;
+    border-radius: 8px;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+#creer-creneau .coach-option input[type="checkbox"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: #00778b;
+}
+
+#creer-creneau .coach-option:has(input:checked) {
+    border-color: #00778b;
+    background: rgba(130, 196, 168, .15);
+}
+
+#creer-creneau .coach-group-settings {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+#creer-creneau .coach-session-types:not(:has(input[name="group"]:checked)) .coach-group-settings {
+    display: none;
+}
+
+#creer-creneau .coach-capacity {
+    max-width: 340px;
+}
+
+#creer-creneau .coach-muscle-section {
+    min-width: 0;
+    margin: 0;
+    padding: .8rem;
+    border: 1px solid #c5e1d7;
+    border-radius: 8px;
+}
+
+#creer-creneau .coach-muscle-section small {
+    display: block;
+    margin-top: .75rem;
+}
+
+#creer-creneau .coach-form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+    #creer-creneau .coach-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #creer-creneau .coach-form-actions button {
+        width: 100%;
+    }
+}

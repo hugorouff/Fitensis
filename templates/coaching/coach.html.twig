@@ -30,65 +30,80 @@
     {% include 'coaching/_week.html.twig' with {professional:true} %}
     <section class="panel" id="creer-creneau">
         <h2>Publier une présence à la salle</h2>
-        <form method="post" action="/coach/creneau" class="form-grid">
+        <form method="post" action="/coach/creneau" class="coach-availability-form">
             <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
-            <label>
-                Arrivée (heure de Paris)
-                <input type="datetime-local" name="start" required>
-            </label>
-            <label>
-                Départ
-                <input type="datetime-local" name="end" required>
-            </label>
-            <label>
-                Salle de sport
-                <input name="location" maxlength="250" required>
-            </label>
-            <label>
-                Nom du coaching
-                <input name="title" maxlength="150" value="Coaching">
-            </label>
-            <label>
-                Description
-                <textarea name="description" maxlength="2000"></textarea>
-            </label>
-            <fieldset>
-                <legend>Durées autorisées</legend>
-                {% for d in [30,60,90,120,150,180] %}
-                    <label class="checkbox">
-                        <input type="checkbox" name="durations[]" value="{{ d }}" {{ d <= 120 ? 'checked' : '' }}>
-                        {{ d }} minutes
+            <div class="coach-form-section">
+                <h3>1. Présence à la salle</h3>
+                <p class="muted">Indique tes horaires de présence, en heure de Paris.</p>
+                <div class="coach-form-grid">
+                    <label>
+                        Arrivée
+                        <input type="datetime-local" name="start" required>
                     </label>
-                {% endfor %}
-            </fieldset>
-            <fieldset>
-                <legend>Types de séances</legend>
-                <label class="checkbox">
-                    <input type="checkbox" name="individual" value="1" checked>
-                    Individuel
-                </label>
-                <label class="checkbox">
-                    <input type="checkbox" name="group" value="1">
-                    Collectif
-                </label>
-                <label>
-                    Participants maximum en collectif
-                    <input type="number" name="capacity" min="2" max="100" value="4">
-                </label>
-            </fieldset>
-            <fieldset>
-                <legend>Muscles prévus pour le coaching collectif (facultatif)</legend>
-                <div class="coach-muscles">
-                    {% for key, label in bookingMuscles %}
-                        <label class="checkbox coach-checkbox">
-                            <input type="checkbox" name="group_muscles[]" value="{{ key }}">
-                            {{ label }}
+                    <label>
+                        Départ
+                        <input type="datetime-local" name="end" required>
+                    </label>
+                    <label class="coach-form-wide">
+                        Salle de sport
+                        <input name="location" maxlength="250" required>
+                    </label>
+                    <label class="coach-form-wide">
+                        Nom du coaching
+                        <input name="title" maxlength="150" value="Coaching">
+                    </label>
+                    <label class="coach-form-wide">
+                        Description (facultatif)
+                        <textarea name="description" maxlength="2000" rows="3"></textarea>
+                    </label>
+                </div>
+            </div>
+            <fieldset class="coach-form-section">
+                <legend>2. Durées de séance autorisées</legend>
+                <p class="muted">Le sportif choisit sa durée parmi les options cochées.</p>
+                <div class="coach-option-grid">
+                    {% for d, caption in {30: '30 min', 60: '1 h', 90: '1 h 30', 120: '2 h', 150: '2 h 30', 180: '3 h'} %}
+                        <label class="coach-option">
+                            <input type="checkbox" name="durations[]" value="{{ d }}" {{ d <= 120 ? 'checked' : '' }}>
+                            <span>{{ caption }}</span>
                         </label>
                     {% endfor %}
                 </div>
-                <small>Le programme collectif sera visible avant la réservation.</small>
             </fieldset>
-            <button>Publier ma disponibilité</button>
+            <fieldset class="coach-form-section coach-session-types">
+                <legend>3. Types de coaching</legend>
+                <div class="coach-option-grid">
+                    <label class="coach-option">
+                        <input type="checkbox" name="individual" value="1" checked>
+                        <span>Individuel</span>
+                    </label>
+                    <label class="coach-option">
+                        <input type="checkbox" name="group" value="1">
+                        <span>Collectif</span>
+                    </label>
+                </div>
+                <div class="coach-group-settings">
+                    <label class="coach-capacity">
+                        Participants maximum en collectif
+                        <input type="number" name="capacity" min="2" max="100" value="4">
+                    </label>
+                    <fieldset class="coach-muscle-section">
+                        <legend>Muscles prévus (facultatif)</legend>
+                        <div class="coach-option-grid">
+                            {% for key, label in bookingMuscles %}
+                                <label class="coach-option">
+                                    <input type="checkbox" name="group_muscles[]" value="{{ key }}">
+                                    <span>{{ label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <small>Le programme collectif sera visible avant la réservation.</small>
+                    </fieldset>
+                </div>
+            </fieldset>
+            <div class="coach-form-actions">
+                <button type="submit">Publier ma disponibilité</button>
+            </div>
         </form>
     </section>
     <section class="panel" id="sportifs">
