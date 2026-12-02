@@ -125,7 +125,7 @@
                     for (const name of names) {
                         const button = document.createElement('button');
                         button.type = 'button';
-                        button.className = 'secondary small';
+                        button.className = 'fitensis-action fitensis-action-add small';
                         button.textContent = '+ ' + name;
                         button.addEventListener('click', () => insertExercise(name));
                         actions.append(button);

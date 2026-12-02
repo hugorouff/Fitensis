@@ -123,10 +123,10 @@
             <datalist id="coach-exercise-list">
             </datalist>
             <div class="actions">
-                <button type="button" class="secondary" data-coach-add>+ Ajouter un exercice</button>
+                <button type="button" class="fitensis-action fitensis-action-add" data-coach-add>+ Ajouter un exercice</button>
                 <button>{{ edit ? 'Enregistrer la modification' : 'Attribuer la séance' }}</button>
                 {% if edit %}
-                    <a href="/coach/client/{{ client.id }}#coach-planifier">Annuler la modification</a>
+                    <a class="button fitensis-action fitensis-action-neutral" href="/coach/client/{{ client.id }}#coach-planifier">Annuler la modification</a>
                 {% endif %}
             </div>
         </form>
@@ -154,11 +154,19 @@
                         <td>{{ {'planned':'Prévue','completed':'Terminée','skipped':'Non faite'}[s.status] }}</td>
                         <td>
                             {% if s.editable %}
-                                <a href="?edit={{ s.id }}#coach-planifier">Modifier</a>
-                                <form method="post" action="/coach/client/{{ client.id }}/seance/{{ s.id }}/supprimer" data-confirm="Retirer cette séance attribuée ?">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
-                                    <button class="secondary">Retirer</button>
-                                </form>
+                                <div class="fitensis-row-actions">
+                                    <a class="button fitensis-action fitensis-action-edit" href="?edit={{ s.id }}#coach-planifier">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16 4l4 4L8 20H4v-4z"/></svg>
+                                        Modifier
+                                    </a>
+                                    <form method="post" action="/coach/client/{{ client.id }}/seance/{{ s.id }}/supprimer" data-confirm="Retirer cette séance attribuée ?">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                                        <button class="fitensis-action fitensis-action-delete" type="submit">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+                                            Retirer
+                                        </button>
+                                    </form>
+                                </div>
                             {% else %}
                                 <span class="muted">Lecture seule</span>
                             {% endif %}

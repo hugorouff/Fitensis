@@ -1,0 +1,75 @@
+/* Shared action styles. Navigation and ordinary text links are unchanged. */
+body .fitensis-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    box-sizing: border-box;
+    font: 700 13px Arial, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+body .fitensis-action-edit {
+    background: #00778b;
+    color: #fff;
+}
+body .fitensis-action-edit:hover {
+    background: #005b6b;
+    color: #fff;
+}
+body .fitensis-action-delete {
+    background: #fff;
+    border-color: #e96148;
+    color: #a33120;
+}
+body .fitensis-action-delete:hover {
+    background: #fce9e4;
+    color: #852417;
+}
+body .fitensis-action-add {
+    background: #d7eee3;
+    border-color: #82c4a8;
+    color: #173c32;
+}
+body .fitensis-action-add:hover {
+    background: #bee4d2;
+}
+body .fitensis-action-neutral {
+    background: #fff;
+    border-color: #c8e3db;
+    color: #12313a;
+}
+body .fitensis-action-neutral:hover {
+    background: #e8f4ef;
+}
+body .fitensis-action:focus-visible {
+    outline: 3px solid #00778b;
+    outline-offset: 3px;
+}
+body .fitensis-action:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+.fitensis-action svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.fitensis-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.fitensis-row-actions form {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+}
