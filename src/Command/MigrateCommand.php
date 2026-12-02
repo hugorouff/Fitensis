@@ -78,6 +78,7 @@ final class MigrateCommand extends Command
             $this->apply($db, 'Version20261201000600', fn () => \App\Service\CoachCrmSchema::install($this->store), $io);
             $this->apply($db, 'Version20261201000700', fn () => \App\Service\CoachCrmReport::install($this->store), $io);
             $this->apply($db, 'Version20261202000100', fn () => \App\Service\CoachInitialInterview::install($this->store), $io);
+            $this->apply($db, 'Version20261202000200', fn () => \App\Service\CoachInvitation::installDecline($this->store), $io);
             $file = $input->getOption('source');
             if ($file !== null) {
                 $this->apply($db, self::IMPORT, fn () => $this->import($db, $file), $io);

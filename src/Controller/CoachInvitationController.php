@@ -37,7 +37,7 @@ final class CoachInvitationController extends AbstractController
         $coach = $this->coach();
         return $this->render('coaching/invitations.html.twig', [
             'invitations' => $this->store->db()->fetchAllAssociative(
-                'SELECT id,email,created_at,expires_at,sent_at,accepted_at,revoked_at FROM coach_invitations WHERE coach_id=? ORDER BY created_at DESC LIMIT 100',
+                'SELECT id,email,created_at,expires_at,sent_at,accepted_at,revoked_at,declined_at FROM coach_invitations WHERE coach_id=? ORDER BY created_at DESC LIMIT 100',
                 [$coach['id']],
             ),
             'now' => gmdate('Y-m-d H:i:s'),
@@ -84,7 +84,7 @@ final class CoachInvitationController extends AbstractController
                 if ($db->fetchOne('SELECT 1 FROM coach_clients c JOIN users u ON u.id=c.member_id WHERE c.coach_id=? AND LOWER(u.email)=?', [$coach['id'], $email])) {
                     throw new \InvalidArgumentException('Ce sportif est déjà dans tes clients.');
                 }
-                $db->executeStatement('UPDATE coach_invitations SET revoked_at=? WHERE coach_id=? AND email=? AND accepted_at IS NULL AND revoked_at IS NULL', [$now, $coach['id'], $email]);
+                $db->executeStatement('UPDATE coach_invitations SET revoked_at=? WHERE coach_id=? AND email=? AND accepted_at IS NULL AND revoked_at IS NULL AND declined_at IS NULL', [$now, $coach['id'], $email]);
                 $db->insert('coach_invitations', ['id' => $id, 'coach_id' => $coach['id'], 'email' => $email, 'token_hash' => hash('sha256', $token), 'created_at' => $now, 'expires_at' => $expiry]);
             });
         } catch (\InvalidArgumentException $error) {
@@ -125,7 +125,7 @@ final class CoachInvitationController extends AbstractController
     {
         $coach = $this->coach();
         $this->invitations->atomic(fn (Connection $db) => $db->executeStatement(
-            'UPDATE coach_invitations SET revoked_at=? WHERE id=? AND coach_id=? AND accepted_at IS NULL AND revoked_at IS NULL',
+            'UPDATE coach_invitations SET revoked_at=? WHERE id=? AND coach_id=? AND accepted_at IS NULL AND revoked_at IS NULL AND declined_at IS NULL',
             [gmdate('Y-m-d H:i:s'), $id, $coach['id']],
         ));
         return $this->redirectToRoute('coach_invitations');
@@ -141,7 +141,7 @@ final class CoachInvitationController extends AbstractController
                 return;
             }
             $db->delete('coach_clients', ['coach_id' => $coach['id'], 'member_id' => $id]);
-            $db->executeStatement('UPDATE coach_invitations SET revoked_at=? WHERE coach_id=? AND LOWER(email)=LOWER(?) AND accepted_at IS NULL AND revoked_at IS NULL', [gmdate('Y-m-d H:i:s'), $coach['id'], $member['email']]);
+            $db->executeStatement('UPDATE coach_invitations SET revoked_at=? WHERE coach_id=? AND LOWER(email)=LOWER(?) AND accepted_at IS NULL AND revoked_at IS NULL AND declined_at IS NULL', [gmdate('Y-m-d H:i:s'), $coach['id'], $member['email']]);
         });
         $this->addFlash('success', 'Accompagnement terminé. Les réservations existantes sont conservées.');
         return $this->redirect('/coach#sportifs');
@@ -168,6 +168,22 @@ final class CoachInvitationController extends AbstractController
         }
         $correct = $invite && $user && $user['role'] === 'member' && strcasecmp($invite['email'], $user['email']) === 0;
         return $this->render('coaching/invitation.html.twig', ['invite' => $invite ? ['coach_name' => $invite['coach_name'], 'expires_at' => $invite['expires_at']] : null, 'connected' => (bool) $user, 'correct' => $correct], new Response('', $invite ? 200 : 404));
+    }
+
+    #[Route('/invitation-coaching/decliner', name: 'coach_invite_decline', methods: ['POST'])]
+    public function decline(Request $request): Response
+    {
+        $user = $this->store->user();
+        if (!$this->isCsrfTokenValid('gym', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if (!$user || !$this->invitations->decline((string) $request->getSession()->get('coach_invitation', ''), (int) $user['id'])) {
+            $this->addFlash('error', 'Invitation indisponible ou compte incorrect.');
+            return $this->redirectToRoute('coach_invite_landing');
+        }
+        $request->getSession()->remove('coach_invitation');
+        $this->addFlash('success', 'Invitation déclinée. Aucun accès n’a été accordé au coach.');
+        return $this->redirectToRoute('home');
     }
 
     #[Route('/invitation-coaching/accepter', name: 'coach_invite_accept', methods: ['POST'])]

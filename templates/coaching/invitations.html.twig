@@ -30,6 +30,8 @@
                 <strong>{{ i.email }}</strong>
                 {% if i.accepted_at %}
                     <span class="pill confirmed">Acceptée</span>
+                {% elseif i.declined_at %}
+                    <span class="pill cancelled">Déclinée</span>
                 {% elseif i.revoked_at %}
                     <span class="pill cancelled">Révoquée</span>
                 {% elseif i.expires_at <= now %}

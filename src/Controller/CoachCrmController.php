@@ -36,10 +36,10 @@ final class CoachCrmController extends AbstractController
             $contacts[$row['email']] = $row + ['status' => 'Prospect', 'member_id' => null];
         }
         $now = gmdate('Y-m-d H:i:s');
-        foreach ($db->fetchAllAssociative('SELECT email, accepted_at, revoked_at, expires_at, sent_at FROM coach_invitations WHERE coach_id=? ORDER BY created_at ASC, id ASC', [$id]) as $row) {
+        foreach ($db->fetchAllAssociative('SELECT email, accepted_at, revoked_at, declined_at, expires_at, sent_at FROM coach_invitations WHERE coach_id=? ORDER BY created_at ASC, id ASC', [$id]) as $row) {
             $email = strtolower($row['email']);
             $contacts[$email] ??= ['id' => null, 'email' => $email, 'name' => $email, 'notes' => '', 'follow_up' => null, 'member_id' => null];
-            $contacts[$email]['status'] = $row['accepted_at'] ? 'Accompagnement terminé' : ($row['revoked_at'] ? 'Invitation révoquée' : ($row['expires_at'] <= $now ? 'Invitation expirée' : ($row['sent_at'] ? 'Invitation envoyée' : 'Envoi non confirmé')));
+            $contacts[$email]['status'] = $row['accepted_at'] ? 'Accompagnement terminé' : ($row['declined_at'] ? 'Invitation déclinée' : ($row['revoked_at'] ? 'Invitation révoquée' : ($row['expires_at'] <= $now ? 'Invitation expirée' : ($row['sent_at'] ? 'Invitation envoyée' : 'Envoi non confirmé'))));
         }
         foreach ($db->fetchAllAssociative('SELECT u.id,u.name,u.email FROM coach_clients c JOIN users u ON u.id=c.member_id WHERE c.coach_id=? AND u.active=1', [$id]) as $row) {
             $email = strtolower($row['email']);

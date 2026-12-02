@@ -34,3 +34,29 @@
     outline: 2px solid #00778b;
     outline-offset: 3px;
 }
+
+.login .login-form .invitation-decline {
+    margin-top: 12px;
+}
+
+.login .login-form .invitation-decline button {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #e96148;
+    color: #a33120;
+    border-radius: 999px;
+}
+
+.login .login-form .invitation-decline button:hover {
+    background: #fff0ec;
+}
+
+.login .login-form .invitation-decline button:focus-visible {
+    outline: 2px solid #00778b;
+    outline-offset: 3px;
+}
+
+.login .login-form .invitation-decline-note {
+    font-size: 13px;
+    line-height: 1.5;
+}

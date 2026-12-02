@@ -7,7 +7,7 @@
         <title>Invitation coaching · Fitensis</title>
         <link rel="stylesheet" href="/assets/app.css">
         <link rel="stylesheet" href="/assets/workspace.css">
-        <link rel="stylesheet" href="/assets/invitation.css?v=1">
+        <link rel="stylesheet" href="/assets/invitation.css?v=2">
     </head>
     <body class="login">
         <div class="login-visual">
@@ -32,6 +32,11 @@
                         </label>
                         <button type="submit">Accepter l’invitation</button>
                     </form>
+                    <form method="post" action="{{ path('coach_invite_decline') }}" class="invitation-decline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                        <button type="submit" class="secondary">Décliner l’invitation</button>
+                    </form>
+                    <p class="invitation-decline-note">Tu peux refuser sans donner accès à tes données. Ton coach verra uniquement le statut de l’invitation.</p>
                 {% elseif connected %}
                     <p>Utilise un compte Sportif correspondant à l’adresse qui a reçu l’invitation.</p>
                     <form method="post" action="{{ path('logout') }}">
@@ -39,7 +44,7 @@
                         <button>Changer de compte</button>
                     </form>
                 {% else %}
-                    <p>Connecte-toi ou crée un compte Sportif avec l’adresse mail invitée, puis accepte l’accompagnement.</p>
+                    <p>Connecte-toi ou crée un compte Sportif avec l’adresse mail invitée, puis accepte ou décline l’accompagnement.</p>
                     <p><a class="button" href="{{ path('register') }}">Créer mon compte</a></p>
                     <p><a href="{{ path('login') }}">Me connecter</a></p>
                 {% endif %}

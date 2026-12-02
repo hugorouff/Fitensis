@@ -27,8 +27,19 @@ final class CoachInvitation
             revoked_at TEXT,
             member_id INTEGER REFERENCES users(id) ON DELETE SET NULL
         )');
+        self::installDecline($store);
         $db->executeStatement('CREATE INDEX IF NOT EXISTS coach_invitations_owner ON coach_invitations(coach_id, created_at)');
         $db->executeStatement('CREATE INDEX IF NOT EXISTS coach_clients_member ON coach_clients(member_id, coach_id)');
+    }
+
+    public static function installDecline(GymStore $store): void
+    {
+        $db = $store->db();
+        if ($store->isPostgreSql()) {
+            $db->executeStatement('ALTER TABLE coach_invitations ADD COLUMN IF NOT EXISTS declined_at TEXT');
+        } elseif (!in_array('declined_at', array_column($db->fetchAllAssociative('PRAGMA table_info(coach_invitations)'), 'name'), true)) {
+            $db->executeStatement('ALTER TABLE coach_invitations ADD COLUMN declined_at TEXT');
+        }
     }
 
     public function current(string $hash): ?array
@@ -39,7 +50,7 @@ final class CoachInvitation
         $row = $this->store->db()->fetchAssociative(
             "SELECT i.*, u.name coach_name FROM coach_invitations i
              JOIN users u ON u.id=i.coach_id AND u.active=1 AND u.role='coach'
-             WHERE i.token_hash=? AND i.expires_at>? AND i.accepted_at IS NULL AND i.revoked_at IS NULL",
+             WHERE i.token_hash=? AND i.expires_at>? AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.declined_at IS NULL",
             [$hash, gmdate('Y-m-d H:i:s')],
         );
         return $row ?: null;
@@ -59,6 +70,22 @@ final class CoachInvitation
         }
     }
 
+    public function decline(string $hash, int $member): bool
+    {
+        return $this->atomic(function (Connection $db) use ($hash, $member): bool {
+            $invite = $this->current($hash);
+            $user = $db->fetchAssociative("SELECT id,email FROM users WHERE id=? AND active=1 AND role='member'", [$member]);
+            if (!$invite || !$user || strcasecmp($invite['email'], $user['email']) !== 0) {
+                return false;
+            }
+            $now = gmdate('Y-m-d H:i:s');
+            return $db->executeStatement(
+                'UPDATE coach_invitations SET declined_at=? WHERE id=? AND accepted_at IS NULL AND revoked_at IS NULL AND declined_at IS NULL AND expires_at>?',
+                [$now, $invite['id'], $now],
+            ) === 1;
+        });
+    }
+
     public function accept(string $hash, int $member): bool
     {
         return $this->atomic(function (Connection $db) use ($hash, $member): bool {
@@ -67,8 +94,11 @@ final class CoachInvitation
             if (!$invite || !$user || strcasecmp($invite['email'], $user['email']) !== 0 || (int) $invite['coach_id'] === $member) {
                 return false;
             }
+            $now = gmdate('Y-m-d H:i:s');
+            if ($db->executeStatement('UPDATE coach_invitations SET accepted_at=?, member_id=? WHERE id=? AND accepted_at IS NULL AND revoked_at IS NULL AND declined_at IS NULL AND expires_at>?', [$now, $member, $invite['id'], $now]) !== 1) {
+                return false;
+            }
             $db->executeStatement('INSERT INTO coach_clients(coach_id,member_id) VALUES(?,?) ON CONFLICT(coach_id,member_id) DO NOTHING', [$invite['coach_id'], $member]);
-            $db->update('coach_invitations', ['accepted_at' => gmdate('Y-m-d H:i:s'), 'member_id' => $member], ['id' => $invite['id']]);
             return true;
         });
     }
