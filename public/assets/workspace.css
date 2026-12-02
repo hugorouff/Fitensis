@@ -246,6 +246,71 @@ body.login {
     .fitensis-workspace .site-logout { margin-top: 0; }
 }
 
-[data-guided-session] [hidden], [data-session-timer][hidden] { display: none !important; }
-[data-guided-controls] { margin-block: 1rem; }
-[data-guided-clock] { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-inline: .75rem; }
+/* Shared navigation: identical on standalone and Symfony base pages. */
+body.fitensis-workspace .site-header .site-header-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body.fitensis-workspace .site-header .coach-workspaces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    padding: 4px;
+    border: 1px solid #82c4a8;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+body.fitensis-workspace .site-header .coach-workspaces a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 4px;
+    font: 600 14px/1.2 Arial, sans-serif;
+    text-decoration: none;
+    color: #fff;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+body.fitensis-workspace .site-header .coach-workspaces a.is-current {
+    background: #fff;
+    color: #005769;
+}
+
+body.fitensis-workspace .site-header .coach-workspaces a:focus-visible {
+    outline: 2px solid #82c4a8;
+    outline-offset: 2px;
+}
+
+body.fitensis-workspace .site-header .site-nav a {
+    width: 100%;
+    font: 600 14px/1.4 Arial, sans-serif;
+    align-items: center;
+}
+
+body.fitensis-workspace .site-header .site-logout button {
+    width: 100%;
+    min-height: 40px;
+    box-sizing: border-box;
+    color: #fff;
+    background: transparent;
+    border: 1px solid #82c4a8;
+    border-radius: 10px;
+    font: 600 14px/1.4 Arial, sans-serif;
+}
+
+@media (max-width: 900px) {
+    body.fitensis-workspace .site-header .site-nav a {
+        width: auto;
+        flex: 0 0 auto;
+    }
+    body.fitensis-workspace .site-header .coach-workspaces {
+        max-width: 360px;
+    }
+}

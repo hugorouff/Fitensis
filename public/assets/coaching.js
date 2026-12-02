@@ -22,6 +22,15 @@
         }
     }
 
+    document.querySelectorAll('[data-booking-preferences]').forEach(fields => {
+        const boxes = [...fields.querySelectorAll('input[name="requested_muscles[]"]')];
+        const toggle = fields.querySelector('[data-select-muscles]');
+        toggle.addEventListener('click', () => {
+            const select = boxes.some(box => !box.checked);
+            boxes.forEach(box => { box.checked = select; });
+        });
+    });
+
     const planner = document.querySelector('[data-coach-planner]');
     if (planner) {
         const list = planner.querySelector('[data-coach-exercises]');
@@ -56,13 +65,19 @@
             if (q.length < 2) return;
             timer = setTimeout(async () => {
                 try {
-                    const response = await fetch('/api/exercises?' + new URLSearchParams({search:q,limit:'12'}));
+                    const groups = [...planner.querySelectorAll('input[name="muscles[]"]:checked')].map(box => box.value);
+                    // The existing catalogue API accepts one muscle per request.
+                    // Use a single bounded request, then filter the returned catalogue locally.
+                    const params = new URLSearchParams({search: q, limit: groups.length > 1 ? '500' : '12'});
+                    if (groups.length === 1) params.set('muscle', groups[0]);
+                    const response = await fetch('/api/exercises?' + params);
                     if (!response.ok) return;
                     const payload = await response.json();
                     if (current !== sequence) return;
                     const datalist = document.getElementById('coach-exercise-list');
                     datalist.replaceChildren();
-                    for (const exercise of payload.data || []) {
+                    const matches = (payload.data || []).filter(exercise => !groups.length || groups.some(group => exercise.primaryGroup === group || (exercise.secondaryGroups || []).includes(group)));
+                    for (const exercise of matches.slice(0, 20)) {
                         const option = document.createElement('option');
                         option.value = exercise.name_fr || exercise.name;
                         datalist.append(option);

@@ -13,7 +13,7 @@
         <form method="post" action="{{ path('coach_invite_send') }}" class="form-grid">
             <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
             <label>Adresse mail du sportif
-                <input type="email" name="email" maxlength="254" required>
+                <input type="email" name="email" value="{{ app.request.query.getString('email') }}" maxlength="254" required>
             </label>
             <label>Message personnalisable
                 <textarea name="message" maxlength="1500" rows="4">Je t’invite à rejoindre mon accompagnement sportif sur Fitensis afin de préparer tes séances et suivre ta progression.</textarea>

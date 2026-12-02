@@ -196,23 +196,3 @@ label.coach-checkbox input[type="checkbox"] {
     white-space: pre-wrap;
 }
 
-.coach-workspaces {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 4px;
-    border: 1px solid #82c4a8;
-    border-radius: 12px;
-}
-
-.coach-workspaces a {
-    padding: 7px 12px;
-    border-radius: 8px;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.coach-workspaces a.is-current {
-    background: #00778b;
-    color: #fff;
-}

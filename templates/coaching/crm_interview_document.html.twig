@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Fitensis — Bilan du premier entretien</title>
+        <style>
+            @page { margin: 18mm; }
+            body { font: 15px/1.6 Arial, sans-serif; color: #12313a; max-width: 760px; margin: 32px auto; padding: 0 24px; overflow-wrap: anywhere; }
+            header { border-bottom: 4px solid #00778b; padding: 12px 0; }
+            h1, h2 { color: #00778b; }
+            h2 { font-size: 19px; margin-top: 24px; }
+            .meta, .analysis { background: #e8f4ef; border: 1px solid #c8e3db; padding: 16px; border-radius: 8px; }
+            .entry { white-space: pre-wrap; }
+            .muted { color: #52686c; font-size: 13px; }
+            a { color: #00778b; }
+            @media print { body { margin: 0; padding: 0; } .actions { display: none; } h2 { break-after: avoid; } }
+        </style>
+    </head>
+    <body>
+        <header>
+            <strong>FITENSIS PRO</strong>
+            <h1>Bilan du premier entretien</h1>
+            <p class="muted">Document confidentiel · usage du coach</p>
+        </header>
+        <p class="actions">
+            <a href="{{ path('coach_crm_interviews', {id: interview.contact_id}) }}">Retour aux entretiens</a> ·
+            <a href="{{ path('coach_crm_interview_document', {id: interview.id, download: 1}) }}">Télécharger en HTML</a> · Ctrl+P pour enregistrer en PDF
+        </p>
+        <div class="meta">
+            <strong>{{ interview.contact_name }}</strong><br>
+            {{ interview.contact_email }}<br>
+            Coach : {{ coach }}<br>
+            Entretien : {{ interview.interview_date|date('d/m/Y') }}
+        </div>
+        <h2>Profil initial</h2>
+        <p>Niveau : {{ data.level }}<br>Expérience : {{ data.experience|default('Non renseignée') }}</p>
+        {% if data.body_consent and (data.weight or data.height) %}
+            <p>Mesures déclarées avec accord attesté par le coach :
+                {% if data.weight %} poids {{ data.weight }} kg {% endif %}
+                {% if data.height %} · taille {{ data.height }} cm {% endif %}
+            </p>
+        {% endif %}
+        <h2>Objectifs et priorités</h2>
+        <p>Objectifs : {{ data.goals|join(', ')|default('Non renseignés') }}<br>Muscles : {{ data.muscles|join(', ')|default('Non renseignés') }}</p>
+        {% for field, label in {short_term: 'Court terme', medium_term: 'Moyen terme', long_term: 'Long terme'} %}
+            <strong>{{ label }}</strong><p class="entry">{{ attribute(data, field)|default('Non renseigné') }}</p>
+        {% endfor %}
+        <h2>Organisation</h2>
+        <p>Fréquence souhaitée : {{ data.sessions|default('Non renseignée') }}{% if data.sessions %} séance(s) par semaine{% endif %}<br>
+            Durée : {{ data.duration|default('Non renseignée') }}{% if data.duration %} min{% endif %}<br>
+            Motivation déclarée : {{ data.motivation|default('Non renseignée') }}{% if data.motivation %}/10{% endif %}</p>
+        <strong>Habitudes déclarées</strong><p class="entry">{{ data.habits|default('Non renseignées') }}</p>
+        <strong>Contraintes</strong><p class="entry">{{ data.constraints|default('Non renseignées') }}</p>
+        <h2>Conclusion et analyse — {{ analysis.title }}</h2>
+        <div class="analysis">
+            <p>{{ analysis.summary }}</p>
+            <strong>Motifs exprimés</strong><p class="entry">{{ analysis.evidence }}</p>
+            <strong>Observations du coach</strong><p class="entry">{{ data.observations|default('Non renseignées') }}</p>
+            <strong>Recommandations</strong>
+            <ul>
+                {% for recommendation in analysis.recommendations %}
+                    <li>{{ recommendation }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <h2>Plan proposé par le coach</h2>
+        <p class="entry">{{ data.plan|default('À définir avec le sportif') }}</p>
+        <p class="muted">Analyse indicative locale. Les motifs non documentés restent inconnus. Ce bilan n’est ni un diagnostic médical, ni une preuve de causalité.</p>
+    </body>
+</html>

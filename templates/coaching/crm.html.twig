@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}CRM · Fitensis{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">FITENSIS PRO</span>
+            <h1>CRM<span class="accent">.</span></h1>
+            <p>Prépare les premiers entretiens, analyse les besoins et conserve les bilans initiaux.</p>
+        </div>
+        <a class="button" href="{{ path('coach_invitations') }}">Inviter un sportif</a>
+    </div>
+    <section class="panel">
+        <h2>Vue d’ensemble</h2>
+        {% for status, count in counts %}
+            <p><strong>{{ count }}</strong> · {{ status }}</p>
+        {% endfor %}
+        <p><strong>{{ upcoming|length }}</strong> · Prochaines séances (50 maximum)</p>
+    </section>
+    <section class="panel">
+        <h2>Ajouter un prospect</h2>
+        <form method="post" action="{{ path('coach_crm_save') }}" class="form-grid">
+            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+            <label>Nom <input name="name" maxlength="150" required></label>
+            <label>Adresse mail <input name="email" type="email" maxlength="254" required></label>
+            <label>Relance prévue <input name="follow_up" type="date"></label>
+            <label>Notes de contact <textarea name="notes" maxlength="2000" rows="3"></textarea></label>
+            <button type="submit">Enregistrer</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Prospects et premiers entretiens</h2>
+        {% for contact in contacts %}
+            <article class="coach-client-card">
+                <h3>{{ contact.name }}</h3>
+                <p>{{ contact.email }} · <span class="pill">{{ contact.status }}</span></p>
+                {% if contact.follow_up %}
+                    <p>Relance : {{ contact.follow_up|date('d/m/Y') }}</p>
+                {% endif %}
+                {% if contact.member_id %}
+                    <a class="button" href="/coach/client/{{ contact.member_id }}">Séances et évolution</a>
+                {% else %}
+                    <a class="button secondary" href="{{ path('coach_invitations', {email: contact.email}) }}">Gérer l’invitation</a>
+                {% endif %}
+                {% if contact.id %}
+                    <a class="button" href="{{ path('coach_crm_interviews', {id: contact.id}) }}">Premier entretien</a>
+                    <a class="button secondary" href="{{ path('coach_crm_reports', {id: contact.id}) }}">Anciens bilans</a>
+                {% else %}
+                    <p class="muted">Enregistre la fiche pour démarrer le premier entretien.</p>
+                {% endif %}
+                <details>
+                    <summary>Notes et relance</summary>
+                    <form method="post" action="{{ path('coach_crm_save') }}" class="form-grid">
+                        <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                        <input type="hidden" name="email" value="{{ contact.email }}">
+                        <label>Nom <input name="name" value="{{ contact.name }}" maxlength="150" required></label>
+                        <label>Relance <input type="date" name="follow_up" value="{{ contact.follow_up }}"></label>
+                        <label>Notes <textarea name="notes" maxlength="2000" rows="3">{{ contact.notes }}</textarea></label>
+                        <button>Enregistrer</button>
+                    </form>
+                    {% if contact.id %}
+                        <form method="post" action="{{ path('coach_crm_delete', {id: contact.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                            <button class="secondary">Supprimer les notes CRM</button>
+                        </form>
+                    {% endif %}
+                </details>
+            </article>
+        {% else %}
+            <p>Aucun contact pour le moment.</p>
+        {% endfor %}
+    </section>
+    <section class="panel">
+        <h2>Prochaines séances</h2>
+        {% for session in upcoming %}
+            <article class="coach-client-card">
+                <strong>{{ session.title }}</strong>
+                <p>{{ date(session.starts_at, 'UTC')|date('d/m/Y · H \\h i', 'Europe/Paris') }} – {{ date(session.ends_at, 'UTC')|date('H \\h i', 'Europe/Paris') }}</p>
+                <p>{{ session.location }} · {{ session.booked }} participant(s)</p>
+                <a href="/coach?date={{ date(session.starts_at, 'UTC')|date('Y-m-d', 'Europe/Paris') }}#calendrier">Voir le calendrier</a>
+            </article>
+        {% else %}
+            <p>Aucune séance réservée à venir.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

@@ -30,6 +30,10 @@ class AccessSubscriber implements EventSubscriberInterface
             $e->setResponse(new \Symfony\Component\HttpFoundation\Response('Page indisponible.', 404));
             return;
         }
+        if ($path === '/administration/facturation-privee' && (getenv('FITENSIS_PRIVATE_BILLING') !== '1' || !$this->store->staff())) {
+            $e->setResponse(new \Symfony\Component\HttpFoundation\Response('Page indisponible.', 404));
+            return;
+        }
         if ($path === '/health') {
             return;
         }

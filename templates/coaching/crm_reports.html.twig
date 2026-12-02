@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bilans CRM · Fitensis{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">FITENSIS PRO · CRM</span>
+            <h1>Bilans de suivi<span class="accent">.</span></h1>
+            <p>{{ contact.name }} · {{ contact.email }}</p>
+        </div>
+        <a class="button secondary" href="{{ path('coach_crm') }}">Retour au CRM</a>
+    </div>
+    <section class="panel">
+        <h2>Nouveau bilan</h2>
+        <p>Renseigne les faits observés, que le retour soit positif ou négatif. L’analyse aide à préparer le prochain échange ; elle ne détermine pas automatiquement la cause réelle.</p>
+        <form class="form-grid" method="post" action="{{ path('coach_crm_report_create', {id: contact.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+            <label>Objectif attendu<textarea name="objective" required maxlength="4000" rows="3"></textarea></label>
+            <label>Actions réalisées<textarea name="actions" maxlength="4000" rows="3"></textarea></label>
+            <label>Retour du sportif ou prospect
+                <select name="outcome" required>
+                    <option value="pending">Pas de retour</option>
+                    <option value="positive">Positif</option>
+                    <option value="mixed">Mitigé</option>
+                    <option value="negative">Négatif</option>
+                </select>
+            </label>
+            <label>Résultats constatés / retour détaillé<textarea name="feedback" maxlength="4000" rows="3"></textarea></label>
+            <label>Facteurs constatés ou hypothèses à vérifier<textarea name="factors" maxlength="4000" rows="3"></textarea></label>
+            <label>Indicateur chiffré facultatif (ex. séances réalisées, kg, répétitions)<input name="metric_name" maxlength="120"></label>
+            <label>Cible chiffrée<input name="target_value" type="number" step="0.0001"></label>
+            <label>Résultat chiffré<input name="actual_value" type="number" step="0.0001"></label>
+            <label>Critère de réussite
+                <select name="metric_direction">
+                    <option value="at_least">Atteindre au moins la cible</option>
+                    <option value="at_most">Ne pas dépasser la cible</option>
+                </select>
+            </label>
+            <label>Actions de suivi prévues<textarea name="next_steps" maxlength="4000" rows="3"></textarea></label>
+            <button type="submit">Enregistrer et générer le bilan</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Historique des bilans</h2>
+        {% for report in reports %}
+            <article class="coach-client-card">
+                <strong>{{ report.objective|slice(0, 120) }}</strong>
+                <p>{{ date(report.created_at, 'UTC')|date('d/m/Y H:i', 'Europe/Paris') }}</p>
+                <a class="button" href="{{ path('coach_crm_report_document', {id: report.id}) }}">Ouvrir le bilan</a>
+                <a class="button secondary" href="{{ path('coach_crm_report_document', {id: report.id, download: 1}) }}">Télécharger</a>
+            </article>
+        {% else %}
+            <p>Aucun bilan enregistré.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

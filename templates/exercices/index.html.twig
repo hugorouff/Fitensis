@@ -572,7 +572,7 @@
         <link rel="manifest" href="/manifest.json">
         <link rel="apple-touch-icon" href="/assets/fitensis-192.png">
         <script src="/assets/install.js" defer></script>
-        <link rel="stylesheet" href="/assets/workspace.css?v=4" />
+        <link rel="stylesheet" href="/assets/workspace.css?v=5" />
         <link rel="stylesheet" href="/assets/visual-session.css?v=4" />
     </head>
 
@@ -890,8 +890,6 @@
                         <video
                             id="detailVideo"
                             loop
-                            muted
-                            autoplay
                             controls
                             playsinline
                             preload="metadata"
@@ -1392,7 +1390,7 @@
             function loadExerciseImage(element, exercise, fallback) {
                 const thumbnails = exercise.thumbnails || {};
                 const images = [...new Set([
-                    imageFor(exercise), thumbnails.generic, thumbnails.male, thumbnails.female, exercise.fallbackImageUrl,
+                    imageFor(exercise), thumbnails.male, thumbnails.female, exercise.fallbackImageUrl,
                 ].filter(Boolean))];
                 function next() {
                     if (!images.length) {
@@ -1413,16 +1411,16 @@
                 const thumbs = exercise.thumbnails || {};
 
                 return gender === "female"
-                    ? thumbs.generic || thumbs.female || thumbs.male || ""
-                    : thumbs.generic || thumbs.male || thumbs.female || "";
+                    ? thumbs.female || thumbs.male || thumbs.generic || ""
+                    : thumbs.male || thumbs.female || thumbs.generic || "";
             }
 
             function videoFor(exercise) {
                 const videos = exercise.videos || {};
 
                 return gender === "female"
-                    ? videos.generic || videos.female || videos.male || ""
-                    : videos.generic || videos.male || videos.female || "";
+                    ? videos.female || videos.male || videos.generic || ""
+                    : videos.male || videos.female || videos.generic || "";
             }
 
             function exerciseMediaButton(exercise) {
@@ -1580,7 +1578,7 @@
                     const video = document.getElementById("detailVideo");
                     const videoEmpty = document.getElementById("detailVideoEmpty");
                     const videos = exercise.videos || {};
-                    const candidates = [...new Set([videoFor(exercise), videos.generic, videos.male, videos.female].filter(Boolean))];
+                    const candidates = [...new Set([videoFor(exercise), videos.male, videos.female].filter(Boolean))];
 
                     video.pause();
                     function nextVideo() {
@@ -1590,7 +1588,6 @@
                             video.src = candidates.shift();
                             video.style.display = "block";
                             videoEmpty.style.display = "none";
-                            video.play().catch(() => {});
                             return;
                         }
                         video.removeAttribute("src");

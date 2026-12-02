@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Fitensis — Bilan de suivi</title>
+        <style>
+            @page { margin: 18mm; }
+            body { font: 15px/1.6 Arial, sans-serif; color: #12313a; max-width: 760px; margin: 32px auto; padding: 0 24px; overflow-wrap: anywhere; }
+            header { border-bottom: 4px solid #00778b; padding: 12px 0; }
+            h1, h2 { color: #00778b; }
+            h2 { font-size: 19px; margin-top: 24px; }
+            .meta, .analysis { background: #e8f4ef; border: 1px solid #c8e3db; padding: 16px; border-radius: 8px; }
+            .entry { white-space: pre-wrap; }
+            .muted { color: #52686c; font-size: 13px; }
+            a { color: #00778b; }
+            @media print { body { margin: 0; padding: 0; } .actions { display: none; } h2 { break-after: avoid; } }
+        </style>
+    </head>
+    <body>
+        <header>
+            <strong>FITENSIS PRO</strong>
+            <h1>Bilan de suivi CRM</h1>
+            <p class="muted">Document privé · usage du coach</p>
+        </header>
+        <p class="actions"><a href="{{ path('coach_crm_reports', {id: report.contact_id}) }}">Retour aux bilans</a> · <a href="{{ path('coach_crm_report_document', {id: report.id, download: 1}) }}">Télécharger le document HTML</a> · Ctrl+P pour enregistrer en PDF</p>
+        <div class="meta">
+            <strong>{{ report.contact_name }}</strong><br>
+            {{ report.contact_email }}<br>
+            Coach : {{ coach }}<br>
+            Date : {{ date(report.created_at, 'UTC')|date('d/m/Y H:i', 'Europe/Paris') }}
+        </div>
+        <h2>Objectif</h2><p class="entry">{{ report.objective }}</p>
+        <h2>Actions réalisées</h2><p class="entry">{{ report.actions|default('Non renseigné') }}</p>
+        <h2>Analyse du retour — {{ analysis.title }}</h2>
+        <div class="analysis">
+            <p>{{ analysis.summary }}</p>
+            <strong>Comparaison chiffrée</strong><p>{{ analysis.measurement }}</p>
+            <strong>Retour déclaré</strong><p class="entry">{{ analysis.evidence }}</p>
+            <strong>Facteurs déclarés / hypothèses à vérifier</strong><p class="entry">{{ analysis.factors }}</p>
+            <strong>Pistes de suivi</strong><p>{{ analysis.recommendation }}</p>
+        </div>
+        <h2>Actions prévues par le coach</h2><p class="entry">{{ report.next_steps|default('Non renseigné') }}</p>
+        <p class="muted">Analyse indicative fondée uniquement sur les informations saisies. Elle ne constitue ni un diagnostic médical, ni une preuve de causalité.</p>
+    </body>
+</html>

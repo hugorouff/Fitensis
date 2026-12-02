@@ -1,5 +1,12 @@
 .git
-.env.local*
-.env.server*
-var/
-vendor/
+.gitignore
+vendor
+var
+.env.server
+.env.server.*
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.pfx

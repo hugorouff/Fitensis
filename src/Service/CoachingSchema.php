@@ -23,6 +23,9 @@ final class CoachingSchema
         self::availability($store);
         self::preferences($store);
         CoachInvitation::install($store);
+        CoachCrmSchema::install($store);
+        CoachCrmReport::install($store);
+        CoachInitialInterview::install($store);
         // Dormant billing records: no checkout, no collection, no access restriction.
         $db->executeStatement('CREATE TABLE IF NOT EXISTS fitensis_billing_settings (id INTEGER PRIMARY KEY CHECK(id=1), monthly_price_cents INTEGER CHECK(monthly_price_cents>=0), commission_basis_points INTEGER CHECK(commission_basis_points BETWEEN 0 AND 10000))');
         $db->executeStatement('INSERT INTO fitensis_billing_settings(id) VALUES(1) ON CONFLICT(id) DO NOTHING');

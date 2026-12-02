@@ -56,6 +56,7 @@
             {url: '/coach#sportifs', label: 'Mes sportifs', active: path starts with '/coach/client/'},
             {url: '/coach#calendrier', label: 'Calendrier et séances', active: false},
             {url: '/coach#creer-creneau', label: 'Disponibilités', active: false},
+            {url: '/coach/crm', label: 'CRM — Premiers entretiens', active: path starts with '/coach/crm'},
             {url: '/coach/invitations', label: 'Invitations', active: path == '/coach/invitations'}
         ] %}
     {% endif %}
@@ -72,8 +73,8 @@
         </a>
         {% if gym.user.role == 'coach' %}
             <div class="coach-workspaces" role="group" aria-label="Choix de l’espace">
-                <a class="{{ not professional ? 'is-current' : '' }}" href="/">Personnel</a>
-                <a class="{{ professional ? 'is-current' : '' }}" href="/coach">Coaching</a>
+                <a class="{{ not professional ? 'is-current' : '' }}" href="/" {% if not professional %}aria-current="page"{% endif %}>Personnel</a>
+                <a class="{{ professional ? 'is-current' : '' }}" href="/coach" {% if professional %}aria-current="page"{% endif %}>Coaching</a>
             </div>
         {% endif %}
         <nav class="site-nav" aria-label="Navigation principale">

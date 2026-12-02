@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Premier entretien · Fitensis{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">FITENSIS PRO · CRM</span>
+            <h1>Premier entretien<span class="accent">.</span></h1>
+            <p>{{ contact.name }} · {{ contact.email }}</p>
+        </div>
+        <a class="button secondary" href="{{ path('coach_crm') }}">Retour au CRM</a>
+    </div>
+    <section class="panel">
+        <h2>Découverte du sportif</h2>
+        <form method="post" action="{{ path('coach_crm_interview_create', {id: contact.id}) }}" class="form-grid">
+            <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+            <label>Date de l’entretien
+                <input type="date" name="interview_date" value="{{ today }}" required>
+            </label>
+            <h3>Profil sportif</h3>
+            <label>Niveau actuel
+                <select name="level">
+                    {% for level in levels %}
+                        <option{% if level == 'Non renseigné' %} selected{% endif %}>{{ level }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Expérience sportive
+                <textarea name="experience" rows="3" maxlength="4000"></textarea>
+            </label>
+            <fieldset>
+                <legend>Objectifs principaux</legend>
+                {% for goal in goals %}
+                    <label class="checkbox"><input type="checkbox" name="goals[]" value="{{ goal }}"> {{ goal }}</label>
+                {% endfor %}
+            </fieldset>
+            <fieldset>
+                <legend>Groupes musculaires prioritaires</legend>
+                {% for muscle in muscles %}
+                    <label class="checkbox"><input type="checkbox" name="muscles[]" value="{{ muscle }}"> {{ muscle }}</label>
+                {% endfor %}
+            </fieldset>
+            {% for field, label in {short_term: 'Objectifs à court terme', medium_term: 'Objectifs à moyen terme', long_term: 'Objectifs à long terme'} %}
+                <label>{{ label }}
+                    <textarea name="{{ field }}" rows="2" maxlength="4000"></textarea>
+                </label>
+            {% endfor %}
+            <h3>Organisation et habitudes</h3>
+            <label>Séances souhaitées par semaine
+                <input type="number" name="sessions" min="1" max="21">
+            </label>
+            <label>Durée moyenne souhaitée
+                <select name="duration">
+                    <option value="">Non renseignée</option>
+                    {% for duration in durations %}
+                        <option value="{{ duration }}">{{ duration }} min</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Habitudes alimentaires et sommeil (facultatif)
+                <textarea name="habits" rows="3" maxlength="4000"></textarea>
+            </label>
+            <label>Contraintes d’organisation et préférences
+                <textarea name="constraints" rows="3" maxlength="4000" placeholder="Horaires, matériel, rythme souhaité. Ne pas saisir de diagnostic médical."></textarea>
+            </label>
+            <label>Motivation déclarée (sur 10)
+                <input type="number" name="motivation" min="1" max="10">
+            </label>
+            <fieldset>
+                <legend>Mesures corporelles facultatives</legend>
+                <p>Ne renseigne ces mesures que si le sportif a expressément accepté leur enregistrement pour cet entretien. Ne saisis pas de données médicales.</p>
+                <label class="checkbox"><input type="checkbox" name="body_consent" value="1"> Le sportif a donné son accord explicite pour ces mesures.</label>
+                <label>Poids (kg)
+                    <input type="number" name="weight" min="20" max="500" step="0.1">
+                </label>
+                <label>Taille (cm)
+                    <input type="number" name="height" min="80" max="260" step="0.1">
+                </label>
+            </fieldset>
+            <h3>Conclusion de l’entretien</h3>
+            <label>Observations du coach
+                <textarea name="observations" rows="3" maxlength="4000"></textarea>
+            </label>
+            <label>Résultat de l’entretien
+                <select name="outcome" required>
+                    {% for key, label in outcomes %}
+                        <option value="{{ key }}"{% if key == 'pending' %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Motifs exprimés par le sportif (favorables ou défavorables)
+                <textarea name="reasons" rows="3" maxlength="4000"></textarea>
+            </label>
+            <label>Plan d’accompagnement proposé / prochaines actions
+                <textarea name="plan" rows="4" maxlength="4000"></textarea>
+            </label>
+            <button type="submit">Enregistrer et générer le bilan initial</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Historique des entretiens</h2>
+        {% for interview in interviews %}
+            <article class="coach-client-card">
+                <strong>{{ interview.interview_date|date('d/m/Y') }} · {{ outcomes[interview.outcome] }}</strong>
+                <p><a class="button" href="{{ path('coach_crm_interview_document', {id: interview.id}) }}">Ouvrir le bilan</a></p>
+                <form method="post" action="{{ path('coach_crm_interview_delete', {id: interview.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
+                    <button class="secondary" type="submit">Supprimer définitivement cet entretien</button>
+                </form>
+            </article>
+        {% else %}
+            <p>Aucun entretien enregistré.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

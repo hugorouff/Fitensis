@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration privée · Fitensis{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">ADMINISTRATION PRIVÉE</span>
+            <h1>Facturation<span class="accent">.</span></h1>
+            <p>Espace de préparation, sans encaissement.</p>
+        </div>
+    </div>
+    <section class="panel">
+        <h2>Abonnements sportifs</h2>
+        <p>Non activés. Aucun montant ni abonnement réel ne peut être créé ici.</p>
+    </section>
+    <section class="panel">
+        <h2>Prestations des coachs et commission Fitensis</h2>
+        <p>Non activées. Les essais Stripe existants restent réservés à la ligne de commande et au mode test.</p>
+        <p>Aucune donnée de carte bancaire, clé API ou information bancaire n’est affichée ni collectée par cette interface.</p>
+    </section>
+{% endblock %}
