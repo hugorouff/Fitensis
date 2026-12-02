@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block title %}Invitations · Fitensis{% endblock %}
 {% block body %}
+    <script defer src="/assets/invitation-counter.js?v=1"></script>
     <div class="page-head">
         <div>
             <span class="eyebrow">FITENSIS PRO</span>
@@ -16,7 +17,8 @@
                 <input type="email" name="email" value="{{ app.request.query.getString('email') }}" maxlength="254" required>
             </label>
             <label>Message personnalisable
-                <textarea name="message" maxlength="1500" rows="4">Je t’invite à rejoindre mon accompagnement sportif sur Fitensis afin de préparer tes séances et suivre ta progression.</textarea>
+                <textarea id="invitation-message" name="message" maxlength="1500" rows="4" aria-describedby="invitation-count">Je t’invite à rejoindre mon accompagnement sportif sur Fitensis afin de préparer tes séances et suivre ta progression.</textarea>
+                <small id="invitation-count">1 500 caractères maximum. Un message vide utilise le texte par défaut.</small>
             </label>
             <button type="submit">Envoyer l’invitation</button>
         </form>

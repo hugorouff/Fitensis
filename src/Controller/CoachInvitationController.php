@@ -52,8 +52,20 @@ final class CoachInvitationController extends AbstractController
         $message = trim($request->request->getString('message'));
         $key = $_SERVER['FITENSIS_BREVO_API_KEY'] ?? getenv('FITENSIS_BREVO_API_KEY') ?: '';
         $from = $_SERVER['FITENSIS_MAIL_FROM'] ?? getenv('FITENSIS_MAIL_FROM') ?: 'noreply@datensis.com';
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || mb_strlen($message) > 1500 || strcasecmp($email, $coach['email']) === 0) {
-            $this->addFlash('error', 'Vérifie l’adresse du sportif et le message (1500 caractères maximum).');
+        if ($email === '') {
+            $this->addFlash('error', 'Renseigne l’adresse mail du sportif.');
+            return $this->redirectToRoute('coach_invitations');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+            $this->addFlash('error', 'L’adresse mail du sportif est invalide.');
+            return $this->redirectToRoute('coach_invitations');
+        }
+        if (strcasecmp($email, $coach['email']) === 0) {
+            $this->addFlash('error', 'Tu ne peux pas inviter ton propre compte coach.');
+            return $this->redirectToRoute('coach_invitations');
+        }
+        if (mb_strlen($message, 'UTF-8') > 1500) {
+            $this->addFlash('error', 'Le message ne doit pas dépasser 1 500 caractères.');
             return $this->redirectToRoute('coach_invitations');
         }
         if (!$key || !filter_var($from, FILTER_VALIDATE_EMAIL)) {

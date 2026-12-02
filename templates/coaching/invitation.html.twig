@@ -7,6 +7,7 @@
         <title>Invitation coaching · Fitensis</title>
         <link rel="stylesheet" href="/assets/app.css">
         <link rel="stylesheet" href="/assets/workspace.css">
+        <link rel="stylesheet" href="/assets/invitation.css?v=1">
     </head>
     <body class="login">
         <div class="login-visual">
@@ -22,7 +23,13 @@
                 {% if correct %}
                     <form method="post" action="{{ path('coach_invite_accept') }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('gym') }}">
-                        <label class="checkbox"><input type="checkbox" name="consent" value="1" required> J’accepte que ce coach consulte mes séances et performances et me propose des programmes. Je peux retirer cet accès à tout moment. Mes mesures corporelles ne sont pas partagées par défaut.</label>
+                        <label class="invitation-consent" for="coach-consent">
+                            <input type="checkbox" id="coach-consent" name="consent" value="1" required>
+                            <span>
+                                J’accepte que ce coach consulte mes séances et performances et me propose des programmes.
+                                Je peux retirer cet accès à tout moment. Mes mesures corporelles ne sont pas partagées par défaut.
+                            </span>
+                        </label>
                         <button type="submit">Accepter l’invitation</button>
                     </form>
                 {% elseif connected %}
