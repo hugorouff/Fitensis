@@ -206,6 +206,7 @@ class ExerciseCatalog
     {
         $data = $this->store->isPostgreSql() ? $this->storedExercises() : $this->legacyExercises();
         $data = $this->withMachineGuides($data);
+        $data = $this->illustratedMedia($data);
         $uid = $this->store->user()["id"] ?? null;
         if ($uid) {
             foreach ($this->store->db()->fetchAllAssociative(
@@ -243,6 +244,31 @@ class ExerciseCatalog
                 $items[] = $normalized;
             }
         }
+        return $items;
+    }
+
+    /** Prefer the same illustrated still and clip for every built-in exercise. */
+    private function illustratedMedia(array $items): array
+    {
+        $index = ExerciseDemonstrations::index();
+        $available = $this->store->isPostgreSql()
+            ? array_fill_keys($this->store->db()->fetchFirstColumn('SELECT id FROM exercise_media'), true) : [];
+        foreach ($items as &$item) {
+            $key = $index[$item['name']] ?? null;
+            $item['thumbnails'] = $item['videos'] = [];
+            $item['imageUrl'] = $item['gifUrl'] = $item['fallbackImageUrl'] = '';
+            unset($item['demoCredit']);
+            $item['illustrationOnly'] = true;
+            if ($key === null) continue;
+            $jpg = ExerciseDemonstrations::mediaId($key, 'thumbnails');
+            $mp4 = ExerciseDemonstrations::mediaId($key, 'videos');
+            if ($this->store->isPostgreSql() ? !isset($available[$jpg], $available[$mp4]) :
+                (!ExerciseDemonstrations::localFile($jpg) || !ExerciseDemonstrations::localFile($mp4))) continue;
+            $item['thumbnails']['generic'] = '/api/exercices/media/'.$jpg;
+            $item['videos']['generic'] = '/api/exercices/media/'.$mp4;
+            $item['demoCredit'] = str_starts_with($key, 'ek-') ? 'everkinetic' : 'other';
+        }
+        unset($item);
         return $items;
     }
 

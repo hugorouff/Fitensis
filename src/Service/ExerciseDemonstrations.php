@@ -21,6 +21,19 @@ final class ExerciseDemonstrations
         return hash('sha256', 'fitensis-demo-v1/'.$key.'/'.$type);
     }
 
+    public static function localFile(string $id): ?string
+    {
+        foreach (array_unique(self::index()) as $key) {
+            foreach (self::FORMATS as $type => [$extension, $mime]) {
+                if (self::mediaId($key, $type) === $id && preg_match('/^[a-z0-9-]+$/D', $key)) {
+                    $path = self::DIRECTORY.'/'.$key.'.'.$extension;
+                    return is_file($path) ? $path : null;
+                }
+            }
+        }
+        return null;
+    }
+
     public static function import(Connection $db): void
     {
         foreach (array_unique(self::index()) as $key) {

@@ -1595,7 +1595,7 @@
                         }
                         video.removeAttribute("src");
                         video.style.display = "none";
-                        videoEmpty.textContent = exercise.machineGuide ? "Démonstration locale indisponible : consulte les ressources de la fiche." : (videoFor(exercise) ? "Vidéo indisponible chez le fournisseur." : "Aucune vidéo fournie pour cet exercice.");
+                        videoEmpty.textContent = exercise.machineGuide ? "Démonstration illustrée en préparation. Consulte les consignes ci-dessous." : (videoFor(exercise) ? "Vidéo indisponible chez le fournisseur." : "Démonstration illustrée en préparation.");
                         videoEmpty.style.display = "flex";
                     }
                     nextVideo();
@@ -1612,7 +1612,7 @@
             <p><strong>Équipement :</strong> ${esc(equipmentLabel(exercise.equipment))}</p>
             <p><strong>Difficulté :</strong> ${esc(difficultyLabel(exercise.difficulty))}</p>
             <p><strong>Description :</strong> ${esc(frenchDescription(exercise))}</p>
-            ${exercise.machineGuide ? `<h3>Machines de salle · repères Basic-Fit</h3><p>Les modèles et réglages peuvent varier selon le club. Suis la notice de la machine.</p><p><a href="${esc(exercise.guideUrl)}" target="_blank" rel="noopener noreferrer">Voir les machines et photos de référence ↗</a></p><p><a href="${esc(exercise.tutorialUrl)}" target="_blank" rel="noopener noreferrer">${exercise.tutorialDirect ? 'Voir le tutoriel vidéo externe' : 'Ouvrir les ressources de démonstration'} ↗</a></p>` : ''}
+            ${exercise.machineGuide ? `<h3>Machines de salle · repères Basic-Fit</h3><p>Les modèles et réglages peuvent varier selon le club. Suis la notice de la machine.</p>` : ''}
             ${true ? listHtml("Étapes", exercise.steps) : ""}
             ${true ? listHtml("Conseils", exercise.formCues) : ""}
             ${true ? listHtml("Erreurs fréquentes", exercise.commonMistakes) : ""}

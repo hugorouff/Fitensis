@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Service\GymStore;
-use Symfony\Component\HttpFoundation\{Request, Response, StreamedResponse};
+use App\Service\{GymStore, ExerciseDemonstrations};
+use Symfony\Component\HttpFoundation\{Request, Response, StreamedResponse, BinaryFileResponse};
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ExerciseMediaController
@@ -14,7 +14,7 @@ final class ExerciseMediaController
     public function media(string $id, Request $request, GymStore $store): Response
     {
         if (!$store->isPostgreSql()) {
-            return new Response('', 404);
+            return ($path = ExerciseDemonstrations::localFile($id)) ? new BinaryFileResponse($path) : new Response('', 404);
         }
         $db = $store->db();
         $file = $db->fetchAssociative('SELECT mime, octet_length(content) AS bytes FROM exercise_media WHERE id = ?', [$id]);
