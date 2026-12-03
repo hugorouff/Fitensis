@@ -1,0 +1,1334 @@
+[
+  {
+    "id": "fitensis-machine-1",
+    "name": "Lever Seated Chest Press",
+    "name_fr": "Chest press assise",
+    "aliases": [
+      "Chest press assise"
+    ],
+    "target": "chest",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "bodyPart": "chest",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle le siège pour placer les poignées à hauteur de poitrine. Pousse devant toi sans décoller le dos, puis reviens lentement.",
+    "steps": [
+      "Règle le siège pour placer les poignées à hauteur de poitrine.",
+      "Pousse devant toi sans décoller le dos, puis reviens lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne hausse pas les épaules."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://www.youtube.com/watch?v=B-cCh7H0CPY",
+    "tutorialDirect": true,
+    "machineGuide": true
+  },
+  {
+    "id": "1299",
+    "name": "Lever Incline Hammer Chest Press",
+    "name_fr": "Chest press inclinée",
+    "aliases": [
+      "Chest press inclinée",
+      "machine incline chest press",
+      "hammer strength incline press",
+      "incline plate-loaded chest press",
+      "Lever Incline Hammer Chest Press",
+      "lever incline chest press"
+    ],
+    "target": "chest",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "bodyPart": "chest",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Ajuste le siège pour placer les poignées près du haut des pectoraux. Pousse en diagonale et contrôle le retour.",
+    "steps": [
+      "Ajuste le siège pour placer les poignées près du haut des pectoraux.",
+      "Pousse en diagonale et contrôle le retour."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Évite de cambrer excessivement."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "drv-lever-pec-deck-fly",
+    "name": "Pec Deck Fly",
+    "name_fr": "Pec deck / butterfly",
+    "aliases": [
+      "Pec deck / butterfly",
+      "pec deck",
+      "machine chest fly",
+      "lever chest fly"
+    ],
+    "target": "chest",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "bodyPart": "chest",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle le siège pour que les bras soient proches de la hauteur des épaules. Rapproche les bras devant la poitrine, coudes légèrement fléchis.",
+    "steps": [
+      "Règle le siège pour que les bras soient proches de la hauteur des épaules.",
+      "Rapproche les bras devant la poitrine, coudes légèrement fléchis."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne force pas l’étirement."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0602",
+    "name": "Lever Seated Reverse Fly",
+    "name_fr": "Reverse pec deck",
+    "aliases": [
+      "Reverse pec deck",
+      "seated reverse fly machine",
+      "machine rear delt fly",
+      "rear delt machine fly",
+      "reverse pec deck",
+      "seated rear shoulder fly",
+      "lever seated reverse fly"
+    ],
+    "target": "shoulders",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "back",
+      "traps"
+    ],
+    "bodyPart": "shoulders",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Place la poitrine contre le dossier, poignées à hauteur des épaules. Écarte les bras vers l’arrière sans élan.",
+    "steps": [
+      "Place la poitrine contre le dossier, poignées à hauteur des épaules.",
+      "Écarte les bras vers l’arrière sans élan."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Garde les épaules basses."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-5",
+    "name": "Lever Seated Shoulder Press",
+    "name_fr": "Shoulder press",
+    "aliases": [
+      "Shoulder press"
+    ],
+    "target": "shoulders",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "bodyPart": "shoulders",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Place les poignées près de la hauteur des épaules. Pousse vers le haut, puis redescends progressivement.",
+    "steps": [
+      "Place les poignées près de la hauteur des épaules.",
+      "Pousse vers le haut, puis redescends progressivement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Garde le dos soutenu."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://www.youtube.com/watch?v=4rCxOfue3x4",
+    "tutorialDirect": true,
+    "machineGuide": true
+  },
+  {
+    "id": "2611",
+    "name": "Lever Horizontal Leg Press",
+    "name_fr": "Leg press horizontale",
+    "aliases": [
+      "Leg press horizontale",
+      "machine leg press",
+      "horizontal plate-loaded leg press",
+      "Lever Horizontal Leg Press",
+      "lever horizontal one leg press"
+    ],
+    "target": "quads",
+    "primaryMuscles": [
+      "quads",
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle le dossier, pieds stables sur la plateforme. Pousse avec les pieds puis fléchis les genoux dans une amplitude confortable.",
+    "steps": [
+      "Règle le dossier, pieds stables sur la plateforme.",
+      "Pousse avec les pieds puis fléchis les genoux dans une amplitude confortable."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Garde le bassin contre le siège."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0740",
+    "name": "Sled 45 Degree Wide Leg Press",
+    "name_fr": "Leg press inclinée 45°",
+    "aliases": [
+      "Leg press inclinée 45°",
+      "leg press machine",
+      "hack squat press",
+      "plate-loaded leg press",
+      "wide stance leg press",
+      "Sled 45 Degree Leg Wide Press",
+      "sled 45° leg wide press"
+    ],
+    "target": "quads",
+    "primaryMuscles": [
+      "quads",
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Place les pieds sur le plateau et repère les sécurités avant de charger. Déverrouille selon la notice, fléchis les jambes puis repousse le plateau.",
+    "steps": [
+      "Place les pieds sur le plateau et repère les sécurités avant de charger.",
+      "Déverrouille selon la notice, fléchis les jambes puis repousse le plateau."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne décolle pas le bassin et remets les sécurités."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0585",
+    "name": "Lever Leg Extension",
+    "name_fr": "Leg extension",
+    "aliases": [
+      "Leg extension",
+      "leg extension",
+      "machine leg extension",
+      "lever leg extension",
+      "quad extension",
+      "seated leg extension",
+      "leg straighten machine"
+    ],
+    "target": "quads",
+    "primaryMuscles": [
+      "quads"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Aligne les genoux avec l’axe et place le rouleau au-dessus des chevilles. Tends les jambes sans à-coup puis redescends.",
+    "steps": [
+      "Aligne les genoux avec l’axe et place le rouleau au-dessus des chevilles.",
+      "Tends les jambes sans à-coup puis redescends."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne soulève pas le bassin."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://www.youtube.com/watch?v=TSeITIRr5bE",
+    "tutorialDirect": true,
+    "machineGuide": true
+  },
+  {
+    "id": "0599",
+    "name": "Lever Seated Leg Curl",
+    "name_fr": "Leg curl assis",
+    "aliases": [
+      "Leg curl assis",
+      "seated leg curl",
+      "machine seated leg curl",
+      "lever leg curl",
+      "seated hamstring curl",
+      "hamstring curl machine",
+      "leg curl machine",
+      "lever seated leg curl"
+    ],
+    "target": "hamstrings",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "calves"
+    ],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Aligne les genoux avec l’axe et ajuste le maintien des cuisses. Fléchis les genoux contre la résistance, puis relâche lentement.",
+    "steps": [
+      "Aligne les genoux avec l’axe et ajuste le maintien des cuisses.",
+      "Fléchis les genoux contre la résistance, puis relâche lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne décolle pas les hanches."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://www.youtube.com/watch?v=ku8CpHoHe6E",
+    "tutorialDirect": true,
+    "machineGuide": true
+  },
+  {
+    "id": "0586",
+    "name": "Lever Lying Leg Curl",
+    "name_fr": "Leg curl allongé",
+    "aliases": [
+      "Leg curl allongé",
+      "lying leg curl",
+      "machine lying leg curl",
+      "prone leg curl",
+      "hamstring curl machine",
+      "leg curl machine",
+      "lever lying leg curl"
+    ],
+    "target": "hamstrings",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "calves"
+    ],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Ajuste le rouleau derrière le bas des jambes et aligne les genoux. Ramène les talons vers les fessiers puis redescends.",
+    "steps": [
+      "Ajuste le rouleau derrière le bas des jambes et aligne les genoux.",
+      "Ramène les talons vers les fessiers puis redescends."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Évite de cambrer le dos."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0597",
+    "name": "Lever Seated Hip Abduction",
+    "name_fr": "Machine abducteurs",
+    "aliases": [
+      "Machine abducteurs",
+      "seated hip abduction",
+      "hip abductor machine",
+      "abductor machine",
+      "machine hip abduction",
+      "outer thigh machine",
+      "lever seated hip abduction"
+    ],
+    "target": "abductors",
+    "primaryMuscles": [
+      "abductors",
+      "glutes"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Assieds-toi et place les coussins à l’extérieur des cuisses. Écarte les genoux puis rapproche-les lentement.",
+    "steps": [
+      "Assieds-toi et place les coussins à l’extérieur des cuisses.",
+      "Écarte les genoux puis rapproche-les lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Évite les mouvements brusques."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0598",
+    "name": "Lever Seated Hip Adduction",
+    "name_fr": "Machine adducteurs",
+    "aliases": [
+      "Machine adducteurs",
+      "seated hip adduction",
+      "hip adductor machine",
+      "inner thigh machine",
+      "seated inner thigh squeeze",
+      "machine hip adduction",
+      "lever seated hip adduction"
+    ],
+    "target": "adductors",
+    "primaryMuscles": [
+      "adductors"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Place les coussins à l’intérieur des cuisses et règle une ouverture confortable. Rapproche les jambes puis ouvre lentement.",
+    "steps": [
+      "Place les coussins à l’intérieur des cuisses et règle une ouverture confortable.",
+      "Rapproche les jambes puis ouvre lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne force pas l’ouverture."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0743",
+    "name": "Sled Hack Squat",
+    "name_fr": "Hack squat",
+    "aliases": [
+      "Hack squat",
+      "hack squat",
+      "sled hack squat machine",
+      "machine hack squat",
+      "hack squat machine",
+      "angled sled squat",
+      "supported sled squat",
+      "sled hack squat"
+    ],
+    "target": "quads",
+    "primaryMuscles": [
+      "quads",
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "bodyPart": "upper legs",
+    "equipment": "sled machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Positionne les épaules sous les appuis, pieds à plat, et repère les sécurités. Fléchis les jambes puis pousse pour remonter.",
+    "steps": [
+      "Positionne les épaules sous les appuis, pieds à plat, et repère les sécurités.",
+      "Fléchis les jambes puis pousse pour remonter."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Garde les genoux dans l’axe des pieds."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0594",
+    "name": "Lever Seated Calf Raise",
+    "name_fr": "Mollets assis",
+    "aliases": [
+      "Mollets assis",
+      "seated calf raise machine",
+      "machine seated calf raise",
+      "lever calf raise",
+      "seated calf raise",
+      "calf raise seated machine",
+      "seated heel raise",
+      "lever seated calf raise"
+    ],
+    "target": "calves",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "lower legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Place l’avant des pieds sur le support et règle les coussins sur les cuisses. Monte les talons puis redescends lentement.",
+    "steps": [
+      "Place l’avant des pieds sur le support et règle les coussins sur les cuisses.",
+      "Monte les talons puis redescends lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne rebondis pas en bas."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0605",
+    "name": "Lever Standing Calf Raise",
+    "name_fr": "Mollets debout",
+    "aliases": [
+      "Mollets debout",
+      "standing calf raise machine",
+      "machine standing calf raise",
+      "lever calf raise",
+      "calf raise machine",
+      "standing heel raise",
+      "lever standing calf raise"
+    ],
+    "target": "calves",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "lower legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Ajuste les appuis d’épaules et place l’avant des pieds sur la marche. Élève puis abaisse les talons sans élan.",
+    "steps": [
+      "Ajuste les appuis d’épaules et place l’avant des pieds sur la marche.",
+      "Élève puis abaisse les talons sans élan."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Garde les genoux souples."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "drv-cable-bar-lateral-pulldown-wide-shoulder-grip",
+    "name": "Wide Grip Cable Lat Pulldown",
+    "name_fr": "Lat pulldown / tirage vertical",
+    "aliases": [
+      "Lat pulldown / tirage vertical",
+      "lat pulldown",
+      "wide grip pulldown",
+      "cable pulldown",
+      "pulldown machine"
+    ],
+    "target": "back",
+    "primaryMuscles": [
+      "back"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "bodyPart": "back",
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle le maintien des cuisses et prends la barre au-dessus de toi. Tire vers le haut de la poitrine en dirigeant les coudes vers le bas.",
+    "steps": [
+      "Règle le maintien des cuisses et prends la barre au-dessus de toi.",
+      "Tire vers le haut de la poitrine en dirigeant les coudes vers le bas."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne tire pas derrière la nuque."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-17",
+    "name": "Lever Seated Row",
+    "name_fr": "Seated row / tirage horizontal guidé",
+    "aliases": [
+      "Seated row / tirage horizontal guidé"
+    ],
+    "target": "back",
+    "primaryMuscles": [
+      "back"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "traps"
+    ],
+    "bodyPart": "back",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Ajuste le siège et l’appui de poitrine si présent. Tire les poignées vers le torse puis tends les bras progressivement.",
+    "steps": [
+      "Ajuste le siège et l’appui de poitrine si présent.",
+      "Tire les poignées vers le torse puis tends les bras progressivement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne balance pas le buste."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0581",
+    "name": "Lever High Row",
+    "name_fr": "High row",
+    "aliases": [
+      "High row",
+      "high row machine",
+      "lever row machine",
+      "plate-loaded high row",
+      "machine high row",
+      "upper back machine row",
+      "lever high row"
+    ],
+    "target": "back",
+    "primaryMuscles": [
+      "back"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "traps"
+    ],
+    "bodyPart": "back",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Ajuste le siège et appuie le torse si la machine le permet. Tire les poignées en ramenant les coudes vers le bas et l’arrière.",
+    "steps": [
+      "Ajuste le siège et appuie le torse si la machine le permet.",
+      "Tire les poignées en ramenant les coudes vers le bas et l’arrière."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Évite de hausser les épaules."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0592",
+    "name": "Lever Preacher Curl",
+    "name_fr": "Biceps curl machine",
+    "aliases": [
+      "Biceps curl machine",
+      "preacher curl machine",
+      "machine preacher curl",
+      "lever biceps curl",
+      "preacher arm curl",
+      "biceps curl machine",
+      "lever preacher curl"
+    ],
+    "target": "biceps",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "bodyPart": "upper arms",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Règle le siège pour appuyer les bras sur le pupitre. Fléchis les coudes puis redescends lentement.",
+    "steps": [
+      "Règle le siège pour appuyer les bras sur le pupitre.",
+      "Fléchis les coudes puis redescends lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne verrouille pas brutalement les coudes."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0607",
+    "name": "Lever Triceps Extension",
+    "name_fr": "Triceps extension machine",
+    "aliases": [
+      "Triceps extension machine",
+      "machine triceps extension",
+      "lever tricep extension",
+      "triceps extension machine",
+      "seated machine triceps extension",
+      "machine arm extension",
+      "lever triceps extension"
+    ],
+    "target": "triceps",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "upper arms",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Ajuste le siège et les appuis de bras selon la notice. Tends les coudes puis reviens sans déplacer les épaules.",
+    "steps": [
+      "Ajuste le siège et les appuis de bras selon la notice.",
+      "Tends les coudes puis reviens sans déplacer les épaules."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne donne pas d’élan."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "1452",
+    "name": "Lever Seated Crunch",
+    "name_fr": "Abdominal crunch machine",
+    "aliases": [
+      "Abdominal crunch machine",
+      "machine crunch",
+      "ab crunch machine",
+      "seated ab crunch",
+      "Lever Seated Crunch (1)",
+      "lever seated crunch"
+    ],
+    "target": "abs",
+    "primaryMuscles": [
+      "abs"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "waist",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Règle le siège et les appuis selon la machine. Enroule le buste en contractant les abdominaux, puis reviens.",
+    "steps": [
+      "Règle le siège et les appuis selon la machine.",
+      "Enroule le buste en contractant les abdominaux, puis reviens."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne tire pas avec la nuque."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0573",
+    "name": "Lever Back Extension",
+    "name_fr": "Back extension machine",
+    "aliases": [
+      "Back extension machine",
+      "machine back extension",
+      "lever back extension",
+      "back extension machine",
+      "seated back extension",
+      "lower back machine extension"
+    ],
+    "target": "lowerback",
+    "primaryMuscles": [
+      "lowerback"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "bodyPart": "back",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Règle les appuis pour un mouvement confortable et stable. Redresse le tronc contre la résistance puis reviens lentement.",
+    "steps": [
+      "Règle les appuis pour un mouvement confortable et stable.",
+      "Redresse le tronc contre la résistance puis reviens lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne dépasse pas la position neutre du dos."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-23",
+    "name": "Lever Rotary Torso",
+    "name_fr": "Rotary torso / rotation du buste",
+    "aliases": [
+      "Rotary torso / rotation du buste"
+    ],
+    "target": "obliques",
+    "primaryMuscles": [
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "abs"
+    ],
+    "bodyPart": "waist",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Ajuste les appuis et choisis une faible amplitude initiale. Tourne le tronc de façon contrôlée, sans élan, des deux côtés.",
+    "steps": [
+      "Ajuste les appuis et choisis une faible amplitude initiale.",
+      "Tourne le tronc de façon contrôlée, sans élan, des deux côtés."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne force pas la rotation."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-24",
+    "name": "Assisted Pull Up",
+    "name_fr": "Tractions assistées",
+    "aliases": [
+      "Tractions assistées"
+    ],
+    "target": "back",
+    "primaryMuscles": [
+      "back"
+    ],
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "bodyPart": "back",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Choisis une assistance adaptée et installe-toi selon la notice. Tire le corps vers les poignées puis redescends lentement.",
+    "steps": [
+      "Choisis une assistance adaptée et installe-toi selon la notice.",
+      "Tire le corps vers les poignées puis redescends lentement."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Sur ce type de machine, plus de contrepoids signifie généralement plus d’assistance."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-25",
+    "name": "Assisted Dip",
+    "name_fr": "Dips assistés",
+    "aliases": [
+      "Dips assistés"
+    ],
+    "target": "triceps",
+    "primaryMuscles": [
+      "triceps",
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "bodyPart": "upper arms",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle l’assistance et place les mains sur les poignées. Fléchis les coudes dans une amplitude confortable, puis repousse.",
+    "steps": [
+      "Règle l’assistance et place les mains sur les poignées.",
+      "Fléchis les coudes dans une amplitude confortable, puis repousse."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne descends pas au-delà de ton amplitude confortable."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-26",
+    "name": "Lever Hip Thrust",
+    "name_fr": "Hip thrust / glute drive machine",
+    "aliases": [
+      "Hip thrust / glute drive machine"
+    ],
+    "target": "glutes",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Positionne le haut du dos et le coussin sur le bassin selon la notice. Pousse avec les pieds et étends les hanches puis redescends.",
+    "steps": [
+      "Positionne le haut du dos et le coussin sur le bassin selon la notice.",
+      "Pousse avec les pieds et étends les hanches puis redescends."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Évite de creuser le bas du dos."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0750",
+    "name": "Smith Chair Squat",
+    "name_fr": "Squat à la Smith machine",
+    "aliases": [
+      "Squat à la Smith machine",
+      "smith chair squat",
+      "smith machine squat",
+      "smith squat",
+      "machine back squat",
+      "guided bar squat"
+    ],
+    "target": "quads",
+    "primaryMuscles": [
+      "quads",
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "bodyPart": "upper legs",
+    "equipment": "smith machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle les butées et place la barre sur le haut du dos. Fléchis les genoux et les hanches, puis remonte.",
+    "steps": [
+      "Règle les butées et place la barre sur le haut du dos.",
+      "Fléchis les genoux et les hanches, puis remonte."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Teste le verrouillage avant de charger."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "0200",
+    "name": "Cable Rope Triceps Pushdown",
+    "name_fr": "Extension triceps à la corde",
+    "aliases": [
+      "Extension triceps à la corde",
+      "cable rope pushdown",
+      "rope triceps pushdown",
+      "triceps rope extension",
+      "cable triceps extension",
+      "Cable Pushdown (rope attachment)",
+      "cable pushdown (with rope attachment)"
+    ],
+    "target": "triceps",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "bodyPart": "upper arms",
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "compound": false,
+    "shortDescription": "Fixe la corde en haut de la poulie et stabilise les coudes. Pousse la corde vers le bas puis contrôle le retour.",
+    "steps": [
+      "Fixe la corde en haut de la poulie et stabilise les coudes.",
+      "Pousse la corde vers le bas puis contrôle le retour."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne balance pas le buste."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "1269",
+    "name": "Cable Standing Fly",
+    "name_fr": "Écarté à la poulie",
+    "aliases": [
+      "Écarté à la poulie",
+      "cable fly",
+      "crossover fly",
+      "standing cable chest fly",
+      "cable chest crossover",
+      "Cable Standing Fly, Crossover fly",
+      "cable standing up straight crossovers"
+    ],
+    "target": "chest",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "bodyPart": "chest",
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle les deux poulies à une hauteur adaptée. Rapproche les mains devant le torse, bras légèrement fléchis.",
+    "steps": [
+      "Règle les deux poulies à une hauteur adaptée.",
+      "Rapproche les mains devant le torse, bras légèrement fléchis."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne force pas l’étirement des épaules."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement/musculation-assistee",
+    "tutorialUrl": "https://uvmcampusrec.com/sports/2023/8/2/selectorized-machine-demo-videos",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "drv-treadmill-running",
+    "name": "Treadmill Running",
+    "name_fr": "Tapis de course",
+    "aliases": [
+      "Tapis de course",
+      "treadmill cardio",
+      "treadmill jog",
+      "treadmill sprint"
+    ],
+    "target": "cardio",
+    "primaryMuscles": [
+      "cardio"
+    ],
+    "secondaryMuscles": [
+      "quads",
+      "calves",
+      "glutes"
+    ],
+    "bodyPart": "cardio",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Repère l’arrêt d’urgence et commence à vitesse basse. Augmente progressivement l’allure et regarde devant toi.",
+    "steps": [
+      "Repère l’arrêt d’urgence et commence à vitesse basse.",
+      "Augmente progressivement l’allure et regarde devant toi."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ralentis avant de descendre."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "2138",
+    "name": "Stationary Bike",
+    "name_fr": "Vélo stationnaire",
+    "aliases": [
+      "Vélo stationnaire",
+      "spin bike",
+      "exercise bike",
+      "upright bike",
+      "recumbent bike",
+      "Stationary Bike",
+      "stationary bike run"
+    ],
+    "target": "cardio",
+    "primaryMuscles": [
+      "cardio"
+    ],
+    "secondaryMuscles": [
+      "quads",
+      "glutes"
+    ],
+    "bodyPart": "cardio",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle la selle pour garder une légère flexion du genou en bas. Pédale régulièrement avec une résistance adaptée.",
+    "steps": [
+      "Règle la selle pour garder une légère flexion du genou en bas.",
+      "Pédale régulièrement avec une résistance adaptée."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne verrouille pas les genoux."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "2141",
+    "name": "Elliptical Trainer",
+    "name_fr": "Vélo elliptique",
+    "aliases": [
+      "Vélo elliptique",
+      "elliptical",
+      "cross trainer",
+      "elliptical machine",
+      "walk elliptical cross trainer"
+    ],
+    "target": "cardio",
+    "primaryMuscles": [
+      "cardio"
+    ],
+    "secondaryMuscles": [
+      "quads",
+      "glutes",
+      "calves"
+    ],
+    "bodyPart": "cardio",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Monte sur les pédales immobiles et saisis les poignées. Effectue des mouvements fluides à faible résistance au départ.",
+    "steps": [
+      "Monte sur les pédales immobiles et saisis les poignées.",
+      "Effectue des mouvements fluides à faible résistance au départ."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Reste droit et stable."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-33",
+    "name": "Rowing Machine",
+    "name_fr": "Rameur",
+    "aliases": [
+      "Rameur"
+    ],
+    "target": "cardio",
+    "primaryMuscles": [
+      "cardio"
+    ],
+    "secondaryMuscles": [
+      "back",
+      "quads",
+      "glutes"
+    ],
+    "bodyPart": "cardio",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Règle les sangles des pieds et commence avec une résistance modérée. Pousse avec les jambes, puis ouvre légèrement le tronc et tire les bras; inverse au retour.",
+    "steps": [
+      "Règle les sangles des pieds et commence avec une résistance modérée.",
+      "Pousse avec les jambes, puis ouvre légèrement le tronc et tire les bras; inverse au retour."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne tire pas d’abord avec les bras."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialDirect": false,
+    "machineGuide": true
+  },
+  {
+    "id": "fitensis-machine-34",
+    "name": "Stair Climber",
+    "name_fr": "Escalier / stair climber",
+    "aliases": [
+      "Escalier / stair climber"
+    ],
+    "target": "cardio",
+    "primaryMuscles": [
+      "cardio"
+    ],
+    "secondaryMuscles": [
+      "quads",
+      "glutes",
+      "calves"
+    ],
+    "bodyPart": "cardio",
+    "equipment": "leverage machine",
+    "difficulty": "beginner",
+    "compound": true,
+    "shortDescription": "Repère l’arrêt et monte à vitesse basse. Monte les marches à une cadence maîtrisée.",
+    "steps": [
+      "Repère l’arrêt et monte à vitesse basse.",
+      "Monte les marches à une cadence maîtrisée."
+    ],
+    "formCues": [
+      "Commence avec une charge ou une vitesse faible. Respecte les réglages indiqués sur le modèle de la salle."
+    ],
+    "commonMistakes": [
+      "Ne t’appuie pas lourdement sur les poignées."
+    ],
+    "breathing": "Respire régulièrement; expire à l’effort sans bloquer la respiration.",
+    "guideUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialUrl": "https://www.basic-fit.com/fr-fr/zones-dentrainement",
+    "tutorialDirect": false,
+    "machineGuide": true
+  }
+]

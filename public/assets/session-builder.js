@@ -76,7 +76,7 @@
     function showResults(items, query) {
         for (const item of items) {
             const label = document.createElement('span');
-            label.textContent = [nameOf(item), item.equipment].filter(Boolean).join(' · ');
+            label.textContent = [nameOf(item), item.primaryLabel, ...(item.secondaryLabels || []), item.equipment].filter(Boolean).join(' · ');
             const row = document.createElement('div');
             row.className = 'session-result-row';
             row.append(label, button('Ajouter', () => {

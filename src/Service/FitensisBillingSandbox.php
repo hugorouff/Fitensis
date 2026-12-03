@@ -14,6 +14,21 @@ final class FitensisBillingSandbox
 {
     public function __construct(private HttpClientInterface $http) {}
 
+    public static function setting(string $name): string
+    {
+        return (string) ($_SERVER[$name] ?? $_ENV[$name] ?? getenv($name) ?: '');
+    }
+
+    public static function privateEnabled(): bool
+    {
+        return self::setting('FITENSIS_PRIVATE_BILLING') === '1';
+    }
+
+    public static function testEnabled(): bool
+    {
+        return self::setting('FITENSIS_BILLING_SANDBOX') === '1' && str_starts_with(self::setting('FITENSIS_STRIPE_TEST_SECRET'), 'sk_test_');
+    }
+
     public static function quote(int $grossCents, int $commissionBasisPoints): array
     {
         if ($grossCents < 1 || $grossCents > 10000000 || $commissionBasisPoints < 0 || $commissionBasisPoints > 10000) {

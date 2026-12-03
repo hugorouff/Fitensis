@@ -114,7 +114,7 @@ class ToolsController extends AbstractController
             array_filter(
                 $data,
                 fn($e) => (!$muscle ||
-                    $e["primaryGroup"] === $muscle ||
+                    in_array($muscle, $e["primaryGroups"] ?? [$e["primaryGroup"]], true) ||
                     ($secondary && in_array($muscle, $e["secondaryGroups"]))) &&
                     (!$q ||
                         str_contains(
@@ -124,7 +124,7 @@ class ToolsController extends AbstractController
                                     ($e["name_fr"] ?? "") .
                                     " " .
                                     $e["target"] .
-                                    " " .
+                                    " " . $e["primaryLabel"] . " " . implode(" ", $e["secondaryLabels"]) . " " .
                                     ($this->nutrition->catalog("MUSCLE_LABELS")[
                                         $e["primaryGroup"]
                                     ] ??
@@ -148,6 +148,32 @@ class ToolsController extends AbstractController
             "data" => array_slice($data, 0, $limit),
             "source_status" => $this->exercises->status(),
         ]);
+    }
+
+    #[Route('/api/exercises/muscle-profiles', methods: ['GET'])]
+    public function muscleProfiles(Request $r): Response
+    {
+        $names = array_slice($r->query->all('names'), 0, 40);
+        $items = $this->exercises->all();
+        $profiles = [];
+        foreach ($names as $name) {
+            if (!is_string($name) || mb_strlen($name) > 250) continue;
+            $match = ExerciseCatalog::findByName($items, $name);
+            $profiles[] = ['name'=>$name, 'profile'=>$match ? array_intersect_key($match, array_flip(['id','bodyRegion','primaryLabel','secondaryLabels','primaryGroups','secondaryGroups'])) : null];
+        }
+        return $this->json(['data'=>$profiles]);
+    }
+
+    #[Route('/api/exercises/alternatives', methods: ['GET'])]
+    public function alternatives(Request $r): Response
+    {
+        if (!$this->store->user()) throw $this->createAccessDeniedException();
+        $items = $this->exercises->all();
+        $name = mb_substr($r->query->getString('name'), 0, 250);
+        $original = ExerciseCatalog::findByName($items, $name);
+        $groups = array_values(array_intersect(explode(',', $r->query->getString('groups')), array_keys($this->nutrition->catalog('MUSCLE_LABELS'))));
+        $excluded = array_slice(explode('|', $r->query->getString('exclude')), 0, 20);
+        return $this->json(['exercise'=>$original, 'data'=>ExerciseCatalog::alternatives($items, $original, $groups, $excluded, $r->query->getString('equipment'))]);
     }
 
     #[Route("/api/custom-exercises", methods: ["GET", "POST"])]

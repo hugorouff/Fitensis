@@ -117,6 +117,7 @@
                 <div class="section-head">
                     <div>
                         <h3>{{ item.exercise }}</h3>
+                        <p class="muted" data-exercise-muscles="{{ item.exercise|e('html_attr') }}">Muscles : chargement…</p>
                         <p class="muted">
                             Prévu : {{ item.sets }} × {{ item.reps }} à {{ item.weight }} kg{% if
                                 item.previous %}

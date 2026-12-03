@@ -23,7 +23,7 @@ sudo docker compose --env-file .env.server up -d gym
 Ne pas exécuter la commande `up` si la migration a échoué. Ne pas utiliser `--force-recreate` systématiquement.
 
 ## Facturation (désactivée)
-Aucune route publique de paiement, aucun tarif visible, aucun abonnement obligatoire. Les anciens écrans de registre des encaissements sont masqués et leurs routes bloquées temporairement. Les historiques existants restent en base. Les tables `fitensis_billing_settings`, `fitensis_subscriptions`, `coach_billing_profiles` et `coach_billing_orders` préparent les données nécessaires aux futurs abonnements et paiements de coaching.
+Aucune route publique de paiement, aucun tarif public visible, aucun abonnement obligatoire. Les essais facultatifs sont réservés aux administrateurs et aux commandes CLI. Les anciens écrans de registre des encaissements sont masqués et leurs routes bloquées temporairement. Les historiques existants restent en base. Les tables `fitensis_billing_settings`, `fitensis_subscriptions`, `coach_billing_profiles` et `coach_billing_orders` préparent les données nécessaires aux futurs abonnements et paiements de coaching.
 
 La commande `app:billing:sandbox` prépare un abonnement mensuel Stripe Checkout ou un paiement Stripe Connect avec commission. Elle ne contacte pas Stripe par défaut. Exemple fictif :
 ```sh
@@ -46,3 +46,5 @@ Le test utilise des données fictives et un client Stripe simulé, sans appel ex
 Les coachs conservent tous les outils personnels des sportifs, mais ne peuvent pas réserver un nouveau coaching. Le menu Espace coach ouvre leurs fonctions professionnelles. Une réservation personnelle et une disponibilité professionnelle ne peuvent pas se chevaucher ; un coach ne peut pas se réserver lui-même. Les accès administrateur et les autorisations de suivi restent distincts.
 
 Migration Version20261201000200 : capacité par séance (1 pour les anciennes), titre, lieu et description. Les réservations sont sérialisées par le verrou existant, avec index unique par sportif et séance. Une plage peut être découpée en séances de 15 à 480 minutes, avec pause. Les places sont libérées individuellement. Les tarifs restent masqués.
+
+Voir [la configuration détaillée des muscles, des alternatives et de Stripe](FITENSIS-MUSCLES-STRIPE.md).

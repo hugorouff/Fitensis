@@ -109,6 +109,7 @@
                                     <tr>
                                         <td>
                                             <strong>{{ exercise.name }}</strong>
+                                            <small class="muted" data-exercise-muscles="{{ exercise.name|e('html_attr') }}">Muscles : chargement…</small>
                                             {% if exercise.catalog_id|default('') %}
                                                 <a
                                                     href="/exercises?exercise={{ exercise.catalog_id|url_encode }}"

@@ -332,3 +332,6 @@ label.coach-checkbox input[type="checkbox"] {
         width: 100%;
     }
 }
+
+.coach-muscle-info { grid-column: 1 / -1; display:flex; flex-wrap:wrap; gap:.5rem; font-size:.9rem; }
+.coach-muscle-info:empty { display:none; }

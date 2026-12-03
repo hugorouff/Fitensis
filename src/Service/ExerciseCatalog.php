@@ -19,6 +19,8 @@ class ExerciseCatalog
     public function canonical(mixed $value): ?string
     {
         $raw = mb_strtolower(trim((string) $value));
+        $extra = ['abdominals'=>'abs','core'=>'abs','core stabilizers'=>'abs','lower abs'=>'abs','lower abdominals'=>'abs','transverse abdominis'=>'abs','latissimus dorsi'=>'back','middle back'=>'back','thoracic spine'=>'back','thoracic spinal extensors'=>'back','thoracic spine muscles'=>'back','rhoboids'=>'back','erectors'=>'lowerback','spinal erectors'=>'lowerback','quadratus lumborum'=>'lowerback','pectoralis major'=>'chest','upper pectorals'=>'chest','upper chest'=>'chest','upper trapezius'=>'traps','middle trapezius'=>'traps','lower trapezius'=>'traps','gluteus maximus'=>'glutes','rectus femoris'=>'quads','vastus medialis'=>'quads','neck flexors'=>'neck','scalenes'=>'neck','infraspinatus'=>'shoulders','groin'=>'adductors'];
+        if (isset($extra[$raw])) return $extra[$raw];
         $labels = $this->nutrition->catalog("MUSCLE_LABELS");
         $map = $this->nutrition->catalog("TARGET_TO_GROUP");
         if (isset($labels[$raw])) {
@@ -72,6 +74,8 @@ class ExerciseCatalog
         $name = (string) ($e["name"] ?? "");
         $part = strtolower($e["bodyPart"] ?? "");
         $mg = $this->canonical($e["muscleGroup"] ?? "");
+        // A broad group is useful for filtering, but keep the precise provider target for display.
+        if ($target === 'full body' && $part === 'cardio') $group = 'cardio';
         if (
             $part === "lower arms" ||
             preg_match(
@@ -85,10 +89,11 @@ class ExerciseCatalog
         } else {
             $group ??= $mg;
         }
+        $primaryGroups = array_values(array_unique(array_filter([$group, ...array_map($this->canonical(...), $this->lines($e['primaryMuscles'] ?? []))])));
         $secondary = [];
         foreach ($this->lines($e["secondaryMuscles"] ?? []) as $m) {
             $g = $this->canonical($m);
-            if ($g && $g !== $group) {
+            if ($g && !in_array($g, $primaryGroups, true)) {
                 $secondary[] = $g;
             }
         }
@@ -121,6 +126,7 @@ class ExerciseCatalog
             "target" => $target,
             "bodyPart" => $e["bodyPart"] ?? $group,
             "primaryGroup" => $group,
+            "primaryGroups" => $primaryGroups,
             "secondaryGroups" => array_values(array_unique($secondary)),
             "secondaryMuscles" => $this->lines($e["secondaryMuscles"] ?? []),
             "equipment" => $e["equipment"] ?? "Non renseigné",
@@ -199,6 +205,7 @@ class ExerciseCatalog
     public function all(): array
     {
         $data = $this->store->isPostgreSql() ? $this->storedExercises() : $this->legacyExercises();
+        $data = $this->withMachineGuides($data);
         $uid = $this->store->user()["id"] ?? null;
         if ($uid) {
             foreach ($this->store->db()->fetchAllAssociative(
@@ -208,7 +215,109 @@ class ExerciseCatalog
             }
         }
         usort($data, fn ($a, $b) => strcasecmp($a["name"], $b["name"]));
-        return $data;
+        return array_map(fn($e) => $this->muscleProfile($e), $data);
+    }
+
+    /** Local editorial supplement, without replacing the imported PostgreSQL catalogue. */
+    public function withMachineGuides(array $items): array
+    {
+        $guides = json_decode(file_get_contents(__DIR__.'/../../data/catalogues/machines-salle.json'), true, 64, JSON_THROW_ON_ERROR);
+        $byName = [];
+        foreach ($items as $i => $item) $byName[RemoteCache::normalize($item['name'])] = $i;
+        foreach ($guides as $guide) {
+            $key = RemoteCache::normalize($guide['name']);
+            $index = $byName[$key] ?? null;
+            $normalized = $this->normalize($guide, 'Fitensis – guide machines', $guide['guideUrl']);
+            $normalized['name_fr'] = $guide['name_fr'];
+            $normalized['machineGuide'] = true;
+            $normalized['guideUrl'] = $guide['guideUrl'];
+            $normalized['tutorialUrl'] = $guide['tutorialUrl'];
+            $normalized['tutorialDirect'] = $guide['tutorialDirect'];
+            if ($index !== null) {
+                foreach (['id','videos','thumbnails','imageUrl','gifUrl','fallbackImageUrl','demoCredit'] as $field) {
+                    if (isset($items[$index][$field])) $normalized[$field] = $items[$index][$field];
+                }
+                $normalized['aliases'] = array_values(array_unique([...$normalized['aliases'], ...($items[$index]['aliases'] ?? []), $items[$index]['name_fr'] ?? $items[$index]['name']]));
+                $items[$index] = $normalized;
+            } else {
+                $items[] = $normalized;
+            }
+        }
+        return $items;
+    }
+
+    public function muscleProfile(array $e): array
+    {
+        $labels = $this->nutrition->catalog('MUSCLE_LABELS');
+        $primary = $e['primaryGroup'] ?? null;
+        $primaryGroups = $e['primaryGroups'] ?? array_values(array_filter([$primary]));
+        $secondary = array_values(array_diff($e['secondaryGroups'] ?? [], $primaryGroups));
+        $regions = ['chest'=>'Thorax','back'=>'Dos','traps'=>'Dos','lowerback'=>'Dos','shoulders'=>'Épaules','biceps'=>'Bras','triceps'=>'Bras','forearms'=>'Avant-bras','abs'=>'Tronc','obliques'=>'Tronc','glutes'=>'Bassin','quads'=>'Jambes','hamstrings'=>'Jambes','calves'=>'Jambes','adductors'=>'Jambes','abductors'=>'Bassin','serratus'=>'Thorax','neck'=>'Cou','cardio'=>'Corps entier','hipflexors'=>'Bassin / hanches','fibulars'=>'Jambes'];
+        $precise = ['hip flexors'=>'Fléchisseurs de hanche','iliopsoas'=>'Ilio-psoas','peroneals'=>'Fibulaires','tibialis anterior'=>'Tibial antérieur','tibialis posterior'=>'Tibial postérieur','piriformis'=>'Piriforme','intercostals'=>'Intercostaux','ankles'=>'Chevilles','ankle stabilizers'=>'Stabilisateurs de cheville','achilles tendon'=>'Tendon d’Achille (structure non musculaire)','full body'=>'Corps entier','varies by movement'=>'Variable selon le mouvement','varies by machine'=>'Variable selon la machine','varies by machine (legs, glutes, arms)'=>'Variable selon la machine (jambes, fessiers, bras)'];
+        $rawTarget = mb_strtolower(trim((string) ($e['target'] ?? '')));
+        $e['primaryGroups'] = $primaryGroups;
+        $e['primaryLabels'] = array_values(array_unique(array_map(fn($g) => $labels[$g] ?? $g, $primaryGroups)));
+        if (isset($precise[$rawTarget])) $e['primaryLabels'] = [$precise[$rawTarget]];
+        if (!$e['primaryLabels'] && $rawTarget !== '') $e['primaryLabels'] = [$e['target'] . ' (source)'];
+        $e['primaryLabel'] = implode(', ', $e['primaryLabels']) ?: 'Non renseigné';
+        $e['secondaryLabels'] = array_map(fn($g) => $labels[$g] ?? $g, $secondary);
+        foreach ($e['secondaryMuscles'] ?? [] as $raw) {
+            $group = $this->canonical($raw);
+            if ($group === null) $e['secondaryLabels'][] = $precise[mb_strtolower(trim($raw))] ?? $raw . ' (source)';
+        }
+        $e['secondaryLabels'] = array_values(array_unique($e['secondaryLabels']));
+        $bodyParts = ['upper legs'=>'Cuisses','lower legs'=>'Jambes','upper arms'=>'Bras','lower arms'=>'Avant-bras','waist'=>'Tronc','hips'=>'Bassin','cardio'=>'Corps entier','back'=>'Dos','chest'=>'Thorax','shoulders'=>'Épaules','neck'=>'Cou'];
+        $bodyPart = mb_strtolower((string) ($e['bodyPart'] ?? ''));
+        $e['bodyRegion'] = $rawTarget === 'hip flexors' ? 'Bassin / hanches' : ($rawTarget === 'peroneals' ? 'Jambes' : (implode(' / ', array_unique(array_filter(array_map(fn($g) => $regions[$g] ?? null, $primaryGroups)))) ?: ($bodyParts[$bodyPart] ?? $regions[$primary] ?? 'Non renseignée')));
+        // Expose unmatched provider labels rather than claiming that a muscle is not involved.
+        return $e;
+    }
+
+    public static function findByName(array $items, string $name): ?array
+    {
+        $key = RemoteCache::normalize($name);
+        if ($key === '') return null;
+        $matches = array_values(array_filter($items, fn($e) => in_array($key, array_map([RemoteCache::class, 'normalize'], [$e['name'], $e['name_fr'] ?? $e['name']]), true)));
+        if (count($matches) === 1) return $matches[0];
+        if ($matches) return null;
+        $aliases = array_values(array_filter($items, fn($e) => in_array($key, array_map([RemoteCache::class, 'normalize'], $e['aliases'] ?? []), true)));
+        return count($aliases) === 1 ? $aliases[0] : null;
+    }
+
+    private static function equipmentKey(string $value): string
+    {
+        $key = RemoteCache::normalize($value);
+        return ['poids du corps'=>'body weight','bodyweight'=>'body weight','barre'=>'barbell','haltere'=>'dumbbell','halteres'=>'dumbbell','dumbbells'=>'dumbbell','poulie'=>'cable','elastique'=>'band','resistance band'=>'band','machine guidee'=>'leverage machine'][$key] ?? $key;
+    }
+
+    public static function alternatives(array $items, ?array $original, array $groups, array $excluded = [], string $equipment = ''): array
+    {
+        $ranked = [];
+        $primary = $original['primaryGroup'] ?? null;
+        $targets = $original['primaryGroups'] ?? ($primary ? [$primary] : []);
+        if (!$targets) $targets = $groups;
+        if (!$targets) return [];
+        $excluded = array_map([RemoteCache::class, 'normalize'], $excluded);
+        foreach ($items as $e) {
+            if (!array_intersect($e['primaryGroups'] ?? [$e['primaryGroup'] ?? null], $targets) || ($original && $e['id'] === $original['id'])) continue;
+            if (in_array(RemoteCache::normalize($e['name_fr'] ?? $e['name']), $excluded, true) || in_array(RemoteCache::normalize($e['name']), $excluded, true)) continue;
+            if ($equipment !== '') {
+                $requested = self::equipmentKey($equipment); $actual = self::equipmentKey($e['equipment']);
+                if ($requested === 'machine') {
+                    if (!in_array($actual, ['machine','leverage machine','smith machine','sled machine','cable'], true)) continue;
+                } elseif ($requested !== $actual) continue;
+            }
+            $score = 10 + 6 * count(array_intersect($e['primaryGroups'] ?? [$e['primaryGroup'] ?? null], $targets)) + 3 * count(array_intersect($e['secondaryGroups'] ?? [], $groups));
+            if ($original) {
+                $score += 4 * count(array_intersect($e['secondaryGroups'] ?? [], $original['secondaryGroups'] ?? []));
+                $score += ($e['equipment'] === $original['equipment']) ? 3 : 0;
+                $score += (($e['compound'] ?? false) === ($original['compound'] ?? false)) ? 2 : 0;
+                $score += (($e['difficulty'] ?? null) === ($original['difficulty'] ?? null)) ? 1 : 0;
+            }
+            $ranked[] = [$score, $e];
+        }
+        usort($ranked, fn($a,$b) => $b[0] <=> $a[0] ?: strcasecmp($a[1]['name'], $b[1]['name']));
+        return array_map(fn($row) => $row[1], array_slice($ranked, 0, 8));
     }
 
     private function legacyExercises(): array
@@ -337,6 +446,7 @@ class ExerciseCatalog
                     "id" => $item["id"],
                     "name" => $item["name_fr"] ?? $item["name"],
                     "muscle" => $group,
+                    "secondary_muscles" => $item["secondaryGroups"] ?? [],
                     "equipment" => $item["equipment"],
                     "difficulty" => $item["difficulty"] ?? "intermediate",
                 ];
@@ -371,7 +481,7 @@ class ExerciseCatalog
         if (!$found) {
             return null;
         }
-        if ($found["source"] !== "remote") {
+        if ($found["source"] !== "remote" || !empty($found["machineGuide"])) {
             return $found + ["language" => "fr"];
         }
         $text = [
@@ -410,7 +520,7 @@ class ExerciseCatalog
         $p = json_decode($row["payload"], true);
         $labels = $this->nutrition->catalog("MUSCLE_LABELS");
         $secondary = $p["secondary_muscles"] ?? [];
-        return [
+        return $this->muscleProfile([
             "id" => "custom-" . $row["id"],
             "customId" => (int) $row["id"],
             "source" => "custom",
@@ -438,7 +548,7 @@ class ExerciseCatalog
             "thumbnails" => ["male" => $p["image_url"] ?? "", "female" => $p["image_url"] ?? ""],
             "imageUrl" => $p["image_url"] ?? "",
             "gifUrl" => $p["image_url"] ?? "",
-        ];
+        ]);
     }
 
     private function local(): array
@@ -542,7 +652,7 @@ class ExerciseCatalog
                     "target" => $group,
                     "bodyPart" => $group,
                     "primaryGroup" => $group,
-                    "secondaryGroups" => [],
+                    "secondaryGroups" => ([0=>["triceps","shoulders"],1=>["triceps","shoulders"],2=>["biceps"],3=>["biceps"],4=>["glutes"],5=>["glutes"],6=>["glutes","lowerback"],7=>["hamstrings"],9=>["triceps"],10=>["forearms"],14=>["quads"]][$i] ?? []),
                     "secondaryMuscles" => [],
                     "equipment" => $eq,
                     "difficulty" => "intermediate",

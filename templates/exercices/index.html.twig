@@ -1019,6 +1019,9 @@
                 calves: "Mollets",
                 serratus: "Dentelé antérieur",
                 neck: "Cou",
+                cardio: "Cardio",
+                hipflexors: "Fléchisseurs de hanche",
+                fibulars: "Fibulaires",
             };
 
             const equipmentFr = {
@@ -1258,7 +1261,7 @@
                     button.classList.toggle("active", button.dataset.muscle === value);
                 });
 
-                document.querySelectorAll(".muscle-svg path").forEach((path) => {
+                document.querySelectorAll("main .muscle-svg path").forEach((path) => {
                     path.classList.toggle("active", path.dataset.muscle === value);
                 });
             }
@@ -1278,7 +1281,7 @@
                 categoryBox.appendChild(button);
             });
 
-            document.querySelectorAll(".muscle-svg path").forEach((path) => {
+            document.querySelectorAll("main .muscle-svg path").forEach((path) => {
                 path.addEventListener("click", () => {
                     setMuscle(path.dataset.muscle);
                     loadExercises();
@@ -1507,7 +1510,7 @@
                     card.className = "exercise";
 
                     const primary =
-                        muscles[exercise.primaryGroup] || exercise.target || "Non classé";
+                        exercise.primaryLabel || muscles[exercise.primaryGroup] || exercise.target || "Non classé";
 
                     card.innerHTML = `
                 <div class="thumb">
@@ -1521,7 +1524,7 @@
                     <div class="info">
                         ${esc(equipmentLabel(exercise.equipment))}
                         <br>
-                        Principal : ${esc(primary)}
+                        Principal : ${esc(primary)}<br>Zone : ${esc(exercise.bodyRegion || "Non renseignée")}<br>Secondaires : ${esc((exercise.secondaryLabels || []).join(", ") || "Non renseignés")}
                     </div>
 
                     <div class="badges">
@@ -1592,26 +1595,24 @@
                         }
                         video.removeAttribute("src");
                         video.style.display = "none";
-                        videoEmpty.textContent = videoFor(exercise)
-                            ? "Vidéo indisponible chez le fournisseur."
-                            : "Aucune vidéo fournie pour cet exercice.";
+                        videoEmpty.textContent = exercise.machineGuide ? "Démonstration locale indisponible : consulte les ressources de la fiche." : (videoFor(exercise) ? "Vidéo indisponible chez le fournisseur." : "Aucune vidéo fournie pour cet exercice.");
                         videoEmpty.style.display = "flex";
                     }
                     nextVideo();
                 }
 
-                const primary = muscles[exercise.primaryGroup] || exercise.target || "Non classé";
+                const primary = exercise.primaryLabel || muscles[exercise.primaryGroup] || exercise.target || "Non classé";
 
-                const secondary = (exercise.secondaryGroups || [])
-                    .map((group) => muscles[group] || group)
-                    .join(", ");
+                const secondary = (exercise.secondaryLabels || []).join(", ");
 
                 document.getElementById("detailText").innerHTML = `
+            <p><strong>Partie du corps :</strong> ${esc(exercise.bodyRegion || "Non renseignée")}</p>
             <p><strong>Muscle principal :</strong> ${esc(primary)}</p>
-            <p><strong>Muscles secondaires :</strong> ${esc(secondary || "Aucun")}</p>
+            <p><strong>Muscles secondaires :</strong> ${esc(secondary || "Non renseignés")}</p>
             <p><strong>Équipement :</strong> ${esc(equipmentLabel(exercise.equipment))}</p>
             <p><strong>Difficulté :</strong> ${esc(difficultyLabel(exercise.difficulty))}</p>
             <p><strong>Description :</strong> ${esc(frenchDescription(exercise))}</p>
+            ${exercise.machineGuide ? `<h3>Machines de salle · repères Basic-Fit</h3><p>Les modèles et réglages peuvent varier selon le club. Suis la notice de la machine.</p><p><a href="${esc(exercise.guideUrl)}" target="_blank" rel="noopener noreferrer">Voir les machines et photos de référence ↗</a></p><p><a href="${esc(exercise.tutorialUrl)}" target="_blank" rel="noopener noreferrer">${exercise.tutorialDirect ? 'Voir le tutoriel vidéo externe' : 'Ouvrir les ressources de démonstration'} ↗</a></p>` : ''}
             ${true ? listHtml("Étapes", exercise.steps) : ""}
             ${true ? listHtml("Conseils", exercise.formCues) : ""}
             ${true ? listHtml("Erreurs fréquentes", exercise.commonMistakes) : ""}
@@ -1627,6 +1628,23 @@
 
                 document.getElementById("detailModal").style.display = "flex";
                 const detailBox = document.getElementById("detailText");
+                const anatomy = document.querySelector("main .body-grid")?.cloneNode(true);
+                if (anatomy) {
+                    anatomy.classList.add("detail-anatomy");
+                    anatomy.style.maxWidth = "340px";
+                    anatomy.style.margin = "12px auto";
+                    anatomy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+                    anatomy.querySelectorAll("path[data-muscle]").forEach(path => {
+                        const primaryGroups = exercise.primaryGroups || [exercise.primaryGroup];
+                        const secondaryGroups = exercise.secondaryGroups || [];
+                        path.style.pointerEvents = "none";
+                        path.style.fill = primaryGroups.includes(path.dataset.muscle) ? "rgba(233,97,72,.72)" : secondaryGroups.includes(path.dataset.muscle) ? "rgba(235,166,64,.65)" : "transparent";
+                        path.style.stroke = "transparent";
+                    });
+                    const legend = document.createElement("p");
+                    legend.textContent = "Carte indicative · Corail : muscles principaux · Orange : muscles secondaires. Certains muscles profonds ne sont pas représentés.";
+                    detailBox.prepend(anatomy, legend);
+                }
                 const links = document.createElement("div");
                 links.style.cssText = "display:flex;gap:12px;flex-wrap:wrap;margin:18px 0";
                 for (const [title, url] of [

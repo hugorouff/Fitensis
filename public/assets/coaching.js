@@ -55,6 +55,7 @@
             if (button && list.querySelectorAll('[data-coach-exercise]').length > 1) {
                 button.closest('[data-coach-exercise]').remove();
                 refresh();
+                updateCoverage();
             }
         });
         const panel = planner.querySelector('[data-coach-suggestions]');
@@ -82,13 +83,61 @@
                 add.click();
                 field = fields().find(input => !input.value.trim());
             }
+            if (fields().some(input => input.value.trim().toLowerCase() === name.trim().toLowerCase())) {
+                status.textContent = 'Cet exercice est déjà dans la séance.'; return;
+            }
             if (!field) {
                 status.textContent = 'La séance contient déjà 20 exercices.';
                 return;
             }
             field.value = name;
+            field.dispatchEvent(new Event("change", {bubbles:true}));
             field.focus();
         }
+        const requests = new WeakMap();
+        const profiles = new WeakMap();
+        const coverage = planner.querySelector('[data-coach-coverage]');
+        const equipment = planner.querySelector('[data-coach-equipment]');
+        function updateCoverage() {
+            const rows = [...list.querySelectorAll('[data-coach-exercise]')].filter(row => row.querySelector('input[name$="[name]"]').value.trim());
+            const mapped = rows.map(row=>profiles.get(row)).filter(Boolean);
+            const covered = new Set(mapped.flatMap(e=>e.primaryGroups || [e.primaryGroup]));
+            const missing = selected().filter(b=>!covered.has(b.value)).map(b=>b.closest('label')?.textContent.trim() || b.value);
+            if (coverage) coverage.textContent = rows.length ? `${mapped.length}/${rows.length} exercices identifiés. ${missing.length ? 'Cibles sans exercice principal identifié : '+missing.join(', ') : 'Toutes les cibles sélectionnées sont couvertes.'}` : 'Ajoute des exercices pour voir les muscles couverts.';
+        }
+        const profile = e => e ? `Zone : ${e.bodyRegion} · Principal : ${e.primaryLabel} · Secondaires : ${(e.secondaryLabels || []).join(', ') || 'Non renseignés'}` : 'Muscles non renseignés (exercice non identifié).';
+        async function alternatives(row, show = false) {
+            const field = row.querySelector('input[name$="[name]"]');
+            const info = row.querySelector('[data-coach-muscle-info]');
+            const output = row.querySelector('[data-coach-alternative-results]');
+            requests.get(row)?.abort();
+            const request = new AbortController(); requests.set(row, request);
+            output.replaceChildren(); info.textContent = ''; profiles.delete(row); updateCoverage();
+            if (!field.value.trim() && !show) return;
+            if (show) output.textContent = 'Recherche des alternatives…';
+            try {
+                const params = new URLSearchParams({name:field.value, groups:selected().map(b=>b.value).join(','), exclude:[...list.querySelectorAll('input[name$="[name]"]')].map(f=>f.value).join('|'), equipment:equipment?.value || ''});
+                const response = await fetch('/api/exercises/alternatives?' + params, {signal:request.signal});
+                if (!response.ok) throw new Error();
+                const payload = await response.json();
+                if (request.signal.aborted) return;
+                info.textContent = profile(payload.exercise);
+                if (payload.exercise) profiles.set(row,payload.exercise); updateCoverage();
+                if (!show) return;
+                output.replaceChildren();
+                if (!payload.exercise) output.append(document.createTextNode('Exercice non identifié : suggestions selon les muscles sélectionnés. '));
+                for (const exercise of payload.data || []) {
+                    const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary';
+                    button.textContent = exerciseName(exercise) + ' — ' + profile(exercise) + ' · ' + exercise.equipment;
+                    button.onclick = () => { field.value = exerciseName(exercise); row.querySelector('input[name$="[weight]"]').value = '0'; alternatives(row); };
+                    output.append(button);
+                }
+                if (!payload.data?.length) output.append(document.createTextNode('Aucune alternative disponible.'));
+            } catch (_) { if (!request.signal.aborted) { info.textContent = 'Catalogue indisponible.'; output.replaceChildren(); } }
+        }
+        list.addEventListener('click', e => { const button = e.target.closest('[data-coach-alternatives]'); if (button) alternatives(button.closest('[data-coach-exercise]'), true); });
+        list.addEventListener('change', e => { if (e.target.matches('input[name$="[name]"]')) alternatives(e.target.closest('[data-coach-exercise]')); });
+        list.querySelectorAll('[data-coach-exercise]').forEach(row => alternatives(row));
         let suggestionsRequest;
         async function suggestions() {
             if (!panel) return;
@@ -113,8 +162,8 @@
                 if (request.signal.aborted) return;
                 for (const entry of batch) {
                     if (entry.status !== 'fulfilled') { errors++; continue; }
-                    const names = [...new Set(entry.value.exercises.map(exerciseName).filter(Boolean))].slice(0, 6);
-                    if (!names.length) continue;
+                    const choices = [...new Map(entry.value.exercises.filter(e=>exerciseName(e)).map(e=>[exerciseName(e),e])).values()].slice(0, 6);
+                    if (!choices.length) continue;
                     const section = document.createElement('div');
                     section.style.flexBasis = '100%';
                     const heading = document.createElement('h4');
@@ -122,11 +171,13 @@
                     section.append(heading);
                     const actions = document.createElement('div');
                     actions.className = 'actions';
-                    for (const name of names) {
+                    for (const exercise of choices) {
+                        const name = exerciseName(exercise);
                         const button = document.createElement('button');
                         button.type = 'button';
                         button.className = 'fitensis-action fitensis-action-add small';
-                        button.textContent = '+ ' + name;
+                        button.textContent = '+ ' + name + ' · ' + (exercise.primaryLabel || entry.value.label);
+                        button.title = profile(exercise);
                         button.addEventListener('click', () => insertExercise(name));
                         actions.append(button);
                         total++;
@@ -169,14 +220,17 @@
             }, 300);
         });
         planner.addEventListener('change', event => {
+            if (event.target === equipment) { list.querySelectorAll("[data-coach-exercise]").forEach(row => alternatives(row)); return; }
             if (!event.target.matches('input[name="muscles[]"]')) return;
             clearTimeout(timer);
             searchRequest?.abort();
             datalist.replaceChildren();
             suggestions();
+            list.querySelectorAll("[data-coach-exercise]").forEach(row => alternatives(row));
         });
         suggestions();
         refresh();
+        updateCoverage();
     }
 
 })();

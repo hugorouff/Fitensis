@@ -1,22 +1,20 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Administration privée · Fitensis{% endblock %}
-
 {% block body %}
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">ADMINISTRATION PRIVÉE</span>
-            <h1>Facturation<span class="accent">.</span></h1>
-            <p>Espace de préparation, sans encaissement.</p>
-        </div>
-    </div>
-    <section class="panel">
-        <h2>Abonnements sportifs</h2>
-        <p>Non activés. Aucun montant ni abonnement réel ne peut être créé ici.</p>
+    <div class="page-head"><div><span class="eyebrow">ADMINISTRATION PRIVÉE</span><h1>Facturation<span class="accent">.</span></h1><p>Environnement de test uniquement. Aucun paiement réel.</p></div></div>
+    {% if returned %}<p class="flash info">Retour de Checkout. Vérifie le statut dans Stripe : cette redirection ne confirme pas le paiement et n’active aucun abonnement.</p>{% endif %}
+    {% if cancelled %}<p class="flash info">Checkout quitté. Aucun droit applicatif n’est modifié.</p>{% endif %}
+    <section class="panel"><h2>Abonnements sportifs</h2>
+        <p>Essai d’un abonnement mensuel par carte de test. Les prix saisis ici sont fictifs.</p>
+        {% if testEnabled %}
+        <form method="post" class="form-grid"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><input type="hidden" name="kind" value="subscription"><label>Montant mensuel de test (centimes)<input type="number" name="amount_cents" min="50" max="10000000" required value="499"></label><button>Ouvrir Stripe Checkout (TEST)</button></form>
+        {% else %}<p class="muted">Sandbox désactivée. Configure les variables de test sur un environnement privé.</p>{% endif %}
     </section>
-    <section class="panel">
-        <h2>Prestations des coachs et commission Fitensis</h2>
-        <p>Non activées. Les essais Stripe existants restent réservés à la ligne de commande et au mode test.</p>
-        <p>Aucune donnée de carte bancaire, clé API ou information bancaire n’est affichée ni collectée par cette interface.</p>
+    <section class="panel"><h2>Prestations des coachs et commission Fitensis</h2>
+        <p>Essai d’un paiement Stripe Connect vers un compte connecté de test configuré côté serveur.</p>
+        {% if testEnabled and connectConfigured %}
+        <form method="post" class="form-grid"><input type="hidden" name="_token" value="{{ csrf_token('gym') }}"><input type="hidden" name="kind" value="coaching"><label>Montant de test (centimes)<input type="number" name="amount_cents" min="50" max="10000000" required value="3000"></label><label>Commission (points de base, 100 = 1 %)<input type="number" name="commission_bps" min="0" max="10000" required value="1000"></label><button>Ouvrir Stripe Connect (TEST)</button></form>
+        {% else %}<p class="muted">Configure la sandbox et un compte Connect de test pour ouvrir ce formulaire.</p>{% endif %}
     </section>
+    <section class="panel"><h2>Historique des essais</h2><p>Les transactions fictives sont consultables dans ton tableau de bord Stripe de test. Aucune carte bancaire, clé API ou donnée de paiement n’est enregistrée dans Fitensis.</p><a href="https://dashboard.stripe.com/test/payments" target="_blank" rel="noopener noreferrer">Voir les paiements Stripe de test ↗</a></section>
 {% endblock %}

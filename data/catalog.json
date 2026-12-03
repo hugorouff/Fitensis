@@ -18,9 +18,14 @@
         "calves": "Mollets",
         "serratus": "Dentelé antérieur",
         "neck": "Cou",
-        "cardio": "Cardio"
+        "cardio": "Cardio",
+        "hipflexors": "Fléchisseurs de hanche",
+        "fibulars": "Fibulaires"
     },
     "TARGET_TO_GROUP": {
+        "hip flexors": "hipflexors",
+        "iliopsoas": "hipflexors",
+        "peroneals": "fibulars",
         "pectorals": "chest",
         "chest": "chest",
         "lats": "back",
